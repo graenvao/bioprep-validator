@@ -3,13 +3,20 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.32%2B-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Bioengineering](https://img.shields.io/badge/Bioengineering-Wet--Lab-2E7D32)](https://en.wikipedia.org/wiki/Bioengineering)
-[![AI-Augmented](https://img.shields.io/badge/AI--Augmented-Safety%20Checker-7B1FA2)](https://github.com/)
+[![AI-Augmented](https://img.shields.io/badge/AI--Augmented-Safety%20Checker-7B1FA2)](https://github.com/graenvao/bioprep-validator)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://sulrr6ewwsnhffusbpqvr8.streamlit.app/)
 
 **Wet-Lab Calculator & Chemical Safety Protocol Checker**
 
 BioPrep Validator helps molecular biology and microbiology students prepare reagents correctly — and catch dangerous mistakes *before* they reach the bench.
 
 > Built as a portfolio project by a 2nd-year Bioengineering student at Dalian University of Technology (DUT).
+
+## Live Demo
+
+**Try it here — no installation needed:** [https://sulrr6ewwsnhffusbpqvr8.streamlit.app/](https://sulrr6ewwsnhffusbpqvr8.streamlit.app/)
+
+Deployed on Streamlit Community Cloud from this repository (`graenvao/bioprep-validator`, branch `main`, main file `app.py`).
 
 ---
 
@@ -41,7 +48,7 @@ Automatic, volume-scaled recipes for five lab standards:
 
 Enter a target volume and get a scaled ingredient list, preparation steps, and a downloadable recipe.
 
-### 3. Automated MSDS & Incompatibility Checker
+### 3. Protocol Safety & Step Validator
 - **Protocol Safety & Step Validator:** select your reagents and paste a draft protocol. The validator matches reagent combinations and step order against a curated safety-rules database.
 - **Red / Yellow / Green alerts:** `HIGH` severity is shown in red, `MEDIUM` in yellow, and a clean protocol in green.
 - **Downloadable protocol report:** export the validation result as a `.md` report for your lab notebook or supervisor review.
@@ -105,7 +112,7 @@ bioprep-validator/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/bioprep-validator.git
+git clone https://github.com/graenvao/bioprep-validator.git
 cd bioprep-validator
 ```
 
@@ -169,8 +176,10 @@ The test suite covers unit conversion, dilution (`C₁V₁ = C₂V₂`), mass ca
 
 ## Author
 
-2nd-year Bioengineering student, Dalian University of Technology (DUT), Dalian, China.
+**Muhammad Revo Akbar Alrasyid (Revo)** — 2nd-year Bioengineering student, Dalian University of Technology (DUT), Dalian, China.
+
+GitHub: [github.com/graenvao](https://github.com/graenvao)
 
 ## License
 
-MIT — see `LICENSE` if present in the repository.
+MIT — see [`LICENSE`](LICENSE).

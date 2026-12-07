@@ -1,6 +1,6 @@
 # LinkedIn Posts — BioPrep Validator
 
-Two draft variations in English. Both are written as a 2nd-year Bioengineering student at Dalian University of Technology (DUT). Replace `<github-repo-url>` and `<streamlit-demo-url>` with the live links before posting, and add a screenshot or short screen recording of the app if you have one.
+Two draft variations in English. Both are written as a 2nd-year Bioengineering student at Dalian University of Technology (DUT). Replace `https://github.com/graenvao/bioprep-validator` and `https://sulrr6ewwsnhffusbpqvr8.streamlit.app/` with the live links before posting, and add a screenshot or short screen recording of the app if you have one.
 
 ---
 
@@ -28,8 +28,8 @@ Engineering notes:
 - Tested with pytest: unit conversion, dilution, mass calculation, and recipe scaling
 
 Try it here:
-🔗 Live demo: <streamlit-demo-url>
-💻 Code: <github-repo-url>
+🔗 Live demo: https://sulrr6ewwsnhffusbpqvr8.streamlit.app/
+💻 Code: https://github.com/graenvao/bioprep-validator
 
 What would you add next — SDS links, more recipes, or a saved-protocol history? I'd love feedback from lab researchers and engineers.
 
@@ -62,8 +62,8 @@ Under the hood, I verified 35 reagents against PubChem and wrote 30 safety rules
 It started as a way to stop second-guessing myself. I hope it helps other students feel a little more confident at the bench, too.
 
 You can try the live demo and see the code here:
-🔗 Live demo: <streamlit-demo-url>
-💻 GitHub: <github-repo-url>
+🔗 Live demo: https://sulrr6ewwsnhffusbpqvr8.streamlit.app/
+💻 GitHub: https://github.com/graenvao/bioprep-validator
 
 If you're a senior student, researcher, or lab manager — what do you wish someone had taught you about lab prep in year one?
 
@@ -73,8 +73,8 @@ If you're a senior student, researcher, or lab manager — what do you wish some
 
 ## Posting checklist
 
-- [ ] Replace `<github-repo-url>` with the real GitHub URL, e.g. `https://github.com/<your-username>/bioprep-validator`
-- [ ] Replace `<streamlit-demo-url>` with the real Streamlit Cloud URL after deployment
+- [x] GitHub URL filled in: `https://github.com/graenvao/bioprep-validator`
+- [x] Streamlit Cloud URL filled in: `https://sulrr6ewwsnhffusbpqvr8.streamlit.app/`
 - [ ] Attach 1–2 screenshots: Tab 1 (Calculator), Tab 3 (red/yellow/green validator)
 - [ ] Post Variation 1 for a technical audience, Variation 2 for a student / storytelling audience — do not post both on the same day
 - [ ] Reply to comments with the repo link, not just in the post body
