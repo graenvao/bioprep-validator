@@ -1,3 +1,7 @@
+**🌐 Language:** **English** | [中文](./README.zh-CN.md) | [Bahasa Indonesia](./README.id.md)
+
+---
+
 # BioPrep Validator
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
@@ -34,12 +38,15 @@ BioPrep Validator brings the calculation, the recipe, and the safety check into 
 ## Features
 
 ### 1. Molarity & Dilution Calculator
+
 - Dilution calculator using `C₁V₁ = C₂V₂`, with automatic unit conversion across M, mM, µM, nM, mg/mL, µg/mL, and % (w/v).
 - Solid-reagent mass calculator: enter molarity and volume, and the molecular weight is pulled automatically from the reagent database.
 - Reagent info card for the selected reagent: formula, molecular weight, storage temperature, GHS hazard codes, and practical safety notes.
 
 ### 2. Standard Buffer & Media Recipe Builder
+
 Automatic, volume-scaled recipes for five lab standards:
+
 - 1× PBS
 - 1 M Tris-HCl, pH 8.0
 - 0.5 M EDTA, pH 8.0
@@ -49,6 +56,7 @@ Automatic, volume-scaled recipes for five lab standards:
 Enter a target volume and get a scaled ingredient list, preparation steps, and a downloadable recipe.
 
 ### 3. Protocol Safety & Step Validator
+
 - **Protocol Safety & Step Validator:** select your reagents and paste a draft protocol. The validator matches reagent combinations and step order against a curated safety-rules database.
 - **Red / Yellow / Green alerts:** `HIGH` severity is shown in red, `MEDIUM` in yellow, and a clean protocol in green.
 - **Downloadable protocol report:** export the validation result as a `.md` report for your lab notebook or supervisor review.
@@ -106,6 +114,7 @@ bioprep-validator/
 ## Installation & Running Locally
 
 ### Prerequisites
+
 - Python 3.10+
 - `pip`
 
