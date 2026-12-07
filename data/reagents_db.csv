@@ -1,0 +1,36 @@
+reagent_name,formula,molecular_weight_g_mol,category,solubility_water,storage_temp,ghs_hazard_codes,safety_notes
+Tris base,C4H11NO3,121.14,Buffer,Highly soluble (550 g/L at 20C),Room temperature,"H315,H319",Buffer base for Tris-HCl; avoid inhaling dust; pH drifts with temperature.
+EDTA,C10H16N2O8,292.24,Chelating agent,Soluble (0.5 g/L free acid; disodium salt highly soluble),Room temperature,H319,EDTA free acid; chelates divalent cations - inhibits metal-dependent enzymes; use disodium salt for easier dissolution.
+SDS,C12H25NaO4S,288.38,Detergent,Highly soluble (100 g/L),Room temperature,"H228,H302,H315,H318,H335,H412",Anionic detergent; harmful if swallowed; causes serious eye damage; avoid inhaling dust.
+NaCl,ClNa,58.44,Salt,Highly soluble (359 g/L),Room temperature,Not classified,Common salt; generally low hazard; keep dry.
+Ethanol,C2H6O,46.07,Solvent,Miscible,Room temperature,"H225,H319",Highly flammable liquid; keep away from flames; use in ventilated area.
+Isopropanol,C3H8O,60.10,Solvent,Miscible,Room temperature,"H225,H319,H336",Highly flammable; may cause drowsiness; keep away from ignition sources.
+Ampicillin,C16H19N3O4S,349.40,Antibiotic,Soluble (50 mg/mL in water),-20°C,"H317,H334",Beta-lactam antibiotic; sensitiser - may cause allergy/asthma; prepare fresh stock; light-sensitive.
+Kanamycin,C18H36N4O11,484.50,Antibiotic,Highly soluble (50 mg/mL),-20°C,H302,Aminoglycoside antibiotic; harmful if swallowed; store stock at -20C.
+IPTG,C9H18O5S,238.30,Inducer,Highly soluble (1 g/mL),-20°C,"H315,H319,H335",Lac operon inducer; irritant; store desiccated at -20C.
+Acrylamide,C3H5NO,71.08,Monomer,Highly soluble (2150 g/L),Room temperature,"H301,H312,H315,H317,H319,H332,H340,H350,H361,H372",NEUROTOXIN and probable carcinogen as monomer; handle in fume hood with gloves; never handle powder outside hood; polymerised gel is much less hazardous.
+TEMED,C6H16N2,116.20,Catalyst,Miscible,Room temperature,"H225,H302,H314,H332",Flammable corrosive liquid; catalyst for PAGE polymerisation; add last; use in fume hood.
+Ammonium Persulfate,H8N2O8S2,228.21,Oxidiser,Highly soluble (800 g/L),2-8°C,"H272,H302,H315,H317,H319,H334,H335",Strong oxidiser; may intensify fire; respiratory sensitiser; prepare fresh 10% solution; add last with TEMED for PAGE.
+Sodium Azide,N3Na,65.01,Preservative,Highly soluble (420 g/L),Room temperature,"H300,H310,H330,H373,H410",HIGHLY TOXIC; forms explosive metal azides with heavy metals and toxic HN3 gas with acids; never pour down drains with metal plumbing; use only as dilute preservative.
+Hydrochloric Acid,ClH,36.46,Acid,Miscible (as aqueous solution),Room temperature,"H314,H335","Corrosive strong acid; causes severe skin burns; always add acid to water, never reverse; use in fume hood."
+Sodium Hydroxide,HNaO,39.997,Base,Highly soluble (1110 g/L),Room temperature,"H290,H314",Corrosive strong base; causes severe burns; exothermic on dissolution - add pellets slowly to water with stirring.
+Agarose,polymer,120000,Gelling agent,Insoluble in cold water; soluble in hot water,Room temperature,Not classified,"Polysaccharide polymer; MW is approximate average (~120 kDa, varies by grade) - not a single molecule; melt in microwave with care to avoid boil-over."
+Ethidium Bromide,C21H20BrN3,394.30,Dye,Soluble (10 mg/mL),Room temperature,"H302,H330,H341",MUTAGEN - intercalates DNA; handle with gloves in fume hood; decontaminate waste with approved EtBr disposal; consider SYBR Safe as safer alternative.
+SYBR Safe,proprietary mixture,N/A,Dye,Soluble in water/DMSO,Room temperature,Not classified,"Proprietary nucleic-acid stain mixture - no single formula/MW (listed as N/A); marketed as less mutagenic than ethidium bromide, but still treat as DNA-binding dye and wear gloves."
+Glycerol,C3H8O3,92.09,Cryoprotectant,Miscible,Room temperature,Not classified,Viscous humectant; low hazard; use for glycerol stocks and loading dye.
+DTT,C4H10O2S2,154.30,Reducing agent,Highly soluble (500 g/L),-20°C,"H302,H315,H319",Reducing agent; keep stocks frozen in aliquots; oxidises in air - prepare fresh; incompatible with oxidisers.
+Beta-mercaptoethanol,C2H6OS,78.14,Reducing agent,Miscible,2-8°C,"H301,H310,H314,H317,H330,H373,H410",TOXIC by inhalation/skin; foul odour; use only in fume hood with gloves; reducing agent for protein denaturation.
+BSA,protein,66430,Protein,Highly soluble,2-8°C,Not classified,"Bovine serum albumin protein (~66.4 kDa, approximate); blocking agent / standard; keep refrigerated; avoid repeated freeze-thaw."
+Lysozyme,protein,14307,Enzyme,Soluble,-20°C,"H315,H319,H334","Enzyme (~14.3 kDa, hen egg-white, approximate); respiratory sensitiser; store at -20C; add after buffer is prepared."
+Proteinase K,protein,28900,Enzyme,Soluble,-20°C,"H315,H319,H334,H335","Protease (~28.9 kDa, approximate); respiratory sensitiser; store at -20C in aliquots; inactivated by heat/SDS at high temp."
+Sodium Hypochlorite (Bleach),ClNaO,74.44,Disinfectant,Miscible (as aqueous solution),Room temperature,"H314,H400",Corrosive bleach; NEVER mix with acids (chlorine gas) or ammonia (chloramine); use diluted for decontamination; store away from light.
+Acetic Acid,C2H4O2,60.05,Acid,Miscible,Room temperature,"H226,H314",Flammable corrosive acid; glacial acetic acid causes severe burns; use in fume hood.
+Methanol,CH4O,32.04,Solvent,Miscible,Room temperature,"H225,H301,H311,H331,H370",Highly flammable and TOXIC (methanol poisoning - blindness); use in fume hood; keep away from flames.
+Chloroform,CHCl3,119.37,Solvent,Slightly soluble (8 g/L),Room temperature,"H302,H315,H319,H331,H336,H351,H361,H373",Volatile suspected carcinogen; use only in fume hood; for phenol-chloroform extraction; store away from light.
+Phenol,C6H6O,94.11,Solvent,Soluble (84 g/L),Room temperature,"H301,H311,H314,H331,H341,H373",TOXIC and corrosive; causes severe burns; use in fume hood with nitrile gloves; phenol-chloroform waste must be segregated.
+Triton X-100,polymer,625,Detergent,Soluble,Room temperature,"H302,H318,H410","Non-ionic detergent polymer; average MW ~625 g/mol (mixture of oligomers, approximate); causes serious eye damage; endocrine-disruptor concern - handle with gloves."
+Tween 20,polymer,1228,Detergent,Highly soluble,Room temperature,Not classified,"Non-ionic detergent polymer; average MW ~1228 g/mol (mixture, approximate); low hazard; common in wash buffers."
+Magnesium Chloride,Cl2Mg,95.21,Salt,Highly soluble (543 g/L),Room temperature,Not classified,Hygroscopic salt; cofactor for polymerases; keep container tightly closed.
+Potassium Chloride,ClK,74.55,Salt,Highly soluble (340 g/L),Room temperature,Not classified,Common salt; low hazard; keep dry.
+Sodium Acetate,C2H3NaO2,82.03,Salt,Highly soluble (365 g/L),Room temperature,Not classified,Buffer salt; used in ethanol precipitation (pH 5.2); low hazard.
+Urea,CH4N2O,60.06,Denaturant,Highly soluble (1080 g/L),Room temperature,Not classified,Chaotrope/denaturant; keep dry; solutions degrade to cyanate over time - prepare fresh for protein work.

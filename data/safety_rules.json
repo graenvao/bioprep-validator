@@ -1,0 +1,303 @@
+{
+  "incompatibility_rules": [
+    {
+      "rule_id": "INC-01",
+      "trigger_reagents": [
+        "Sodium Azide",
+        "Hydrochloric Acid"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Sodium azide plus acid generates highly toxic hydrazoic acid (HN3) gas, which is volatile, toxic and explosive.",
+      "mitigation_advice": "Never mix sodium azide with acids. Work in a fume hood, keep azide stocks separate from acids, and label azide waste clearly."
+    },
+    {
+      "rule_id": "INC-02",
+      "trigger_reagents": [
+        "Sodium Azide",
+        "Sodium Hypochlorite (Bleach)"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Sodium azide can form explosive metal azides on contact with heavy metals (lead, copper, brass) in plumbing and can react dangerously with oxidisers.",
+      "mitigation_advice": "Never pour azide solutions down sinks with metal traps. Collect azide waste separately and never mix with bleach or metal-containing waste."
+    },
+    {
+      "rule_id": "INC-03",
+      "trigger_reagents": [
+        "Sodium Hypochlorite (Bleach)",
+        "Hydrochloric Acid"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Bleach plus acid releases chlorine gas, which is severely irritating and can be fatal in enclosed spaces.",
+      "mitigation_advice": "Never mix bleach with acids or acid cleaners. If mixed accidentally, evacuate, ventilate, and seek help; do not re-enter without respiratory protection."
+    },
+    {
+      "rule_id": "INC-04",
+      "trigger_reagents": [
+        "Sodium Hypochlorite (Bleach)",
+        "Acetic Acid"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Bleach plus acetic acid (vinegar) releases chlorine gas.",
+      "mitigation_advice": "Never mix bleach with acetic acid or any acid. Use bleach alone, diluted, for decontamination."
+    },
+    {
+      "rule_id": "INC-05",
+      "trigger_reagents": [
+        "Sodium Hypochlorite (Bleach)",
+        "Ammonium Persulfate"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Bleach mixed with ammonia or ammonium compounds releases chloramine gases, which are toxic and corrosive to lungs.",
+      "mitigation_advice": "Never mix bleach with ammonia, ammonium salts, or ammonium persulfate solutions. Keep bleach separate from nitrogen-containing reagents."
+    },
+    {
+      "rule_id": "INC-06",
+      "trigger_reagents": [
+        "Acrylamide",
+        "TEMED"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Acrylamide monomer is a neurotoxin and probable carcinogen; TEMED accelerates its polymerisation and increases exposure risk if handled carelessly.",
+      "mitigation_advice": "Handle acrylamide monomer only in a fume hood with double nitrile gloves. Weigh powder in the hood, use pre-made solutions where possible, and add TEMED last in a ventilated area."
+    },
+    {
+      "rule_id": "INC-07",
+      "trigger_reagents": [
+        "Ethidium Bromide",
+        "Sodium Hypochlorite (Bleach)"
+      ],
+      "severity": "MEDIUM",
+      "warning_message": "Ethidium bromide is a mutagen; bleach decontamination can generate hazardous by-products if done incorrectly and does not make EtBr waste safe for the drain.",
+      "mitigation_advice": "Never pour EtBr down the drain. Use the lab-approved EtBr decontamination kit or collect as chemical waste, wear gloves, and work on a contained tray."
+    },
+    {
+      "rule_id": "INC-08",
+      "trigger_reagents": [
+        "Phenol",
+        "Chloroform"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Phenol-chloroform mixtures are toxic, corrosive and volatile; combined exposure increases inhalation and skin-absorption risk.",
+      "mitigation_advice": "Use phenol-chloroform only in a fume hood with nitrile gloves and eye protection. Prepare in small volumes and segregate halogenated organic waste."
+    },
+    {
+      "rule_id": "INC-09",
+      "trigger_reagents": [
+        "Phenol",
+        "Sodium Hydroxide"
+      ],
+      "severity": "MEDIUM",
+      "warning_message": "Phenol is corrosive and toxic; strong bases can increase its skin penetration and cause severe burns.",
+      "mitigation_advice": "Wear double gloves and eye protection, work in a fume hood, and neutralise phenol spills with approved spill kits, not with strong base alone."
+    },
+    {
+      "rule_id": "INC-10",
+      "trigger_reagents": [
+        "Chloroform",
+        "Sodium Hydroxide"
+      ],
+      "severity": "MEDIUM",
+      "warning_message": "Chloroform with strong base or heat can generate dichlorocarbene and other hazardous products.",
+      "mitigation_advice": "Do not heat chloroform with strong bases. Keep chloroform away from NaOH pellets and open flames; store in a cool, ventilated cabinet."
+    },
+    {
+      "rule_id": "INC-11",
+      "trigger_reagents": [
+        "Beta-mercaptoethanol",
+        "Sodium Hypochlorite (Bleach)"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Beta-mercaptoethanol is toxic and flammable; mixing thiols with bleach/oxidisers can cause violent oxidation and release toxic gases.",
+      "mitigation_advice": "Never mix beta-mercaptoethanol with bleach or other oxidisers. Store thiols away from oxidisers and dispose of them as separate chemical waste."
+    },
+    {
+      "rule_id": "INC-12",
+      "trigger_reagents": [
+        "Beta-mercaptoethanol",
+        "Ammonium Persulfate"
+      ],
+      "severity": "MEDIUM",
+      "warning_message": "Reducing agents such as beta-mercaptoethanol and DTT are inactivated by oxidisers such as ammonium persulfate and can react exothermically.",
+      "mitigation_advice": "Keep reducing agents separate from oxidisers in storage and in protocols. Add reducing agent only after oxidiser-driven steps are complete, or omit one of them."
+    },
+    {
+      "rule_id": "INC-13",
+      "trigger_reagents": [
+        "DTT",
+        "Ammonium Persulfate"
+      ],
+      "severity": "MEDIUM",
+      "warning_message": "DTT is oxidised and inactivated by ammonium persulfate, defeating its reducing purpose and wasting reagent.",
+      "mitigation_advice": "Do not combine DTT with APS in the same solution. Add DTT fresh to the final buffer after any APS/TEMED polymerisation step."
+    },
+    {
+      "rule_id": "INC-14",
+      "trigger_reagents": [
+        "Sodium Hydroxide",
+        "Hydrochloric Acid"
+      ],
+      "severity": "MEDIUM",
+      "warning_message": "Strong acid plus strong base reacts violently exothermically and can splash corrosive liquid.",
+      "mitigation_advice": "Neutralise only in small, controlled amounts with stirring, cooling and PPE. Add the acid slowly to the base solution, or vice versa per SOP, never pour bulk volumes together."
+    },
+    {
+      "rule_id": "INC-15",
+      "trigger_reagents": [
+        "Hydrochloric Acid",
+        "Sodium Hypochlorite (Bleach)"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Hydrochloric acid plus bleach releases chlorine gas (duplicate of the bleach-acid rule, listed for acid-specific search).",
+      "mitigation_advice": "Treat HCl and bleach as incompatible. Store separately, never mix for cleaning, and evacuate if chlorine odour is detected."
+    },
+    {
+      "rule_id": "INC-16",
+      "trigger_reagents": [
+        "Acetic Acid",
+        "Sodium Hydroxide"
+      ],
+      "severity": "LOW",
+      "warning_message": "Acetic acid plus sodium hydroxide is an exothermic neutralisation that can splash if mixed rapidly in concentrated form.",
+      "mitigation_advice": "Add acid slowly to dilute base with stirring and cooling; wear eye protection and gloves."
+    },
+    {
+      "rule_id": "INC-17",
+      "trigger_reagents": [
+        "Methanol",
+        "Sodium Hydroxide"
+      ],
+      "severity": "MEDIUM",
+      "warning_message": "Methanol is highly flammable and toxic; strong bases can increase fire and exposure risk and methanol vapour is readily ignited.",
+      "mitigation_advice": "Keep methanol away from heat, sparks and strong bases. Work in a fume hood and store in a flammables cabinet."
+    },
+    {
+      "rule_id": "INC-18",
+      "trigger_reagents": [
+        "Ethanol",
+        "Sodium Hypochlorite (Bleach)"
+      ],
+      "severity": "MEDIUM",
+      "warning_message": "Ethanol is flammable; bleach is an oxidiser - together they increase fire risk and can form chloroform and other hazardous products.",
+      "mitigation_advice": "Never mix ethanol with bleach. Use ethanol and bleach for disinfection at different times, with rinsing and ventilation between steps."
+    }
+  ],
+  "mixing_order_rules": [
+    {
+      "rule_id": "MIX-01",
+      "trigger_reagents": [
+        "Hydrochloric Acid",
+        "Sodium Hydroxide"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Always add acid to water, never water to acid - adding water to concentrated acid causes violent boiling and splashing.",
+      "mitigation_advice": "Pour concentrated acid slowly down the side of a vessel containing water, with stirring and cooling. Wear face shield, gloves and lab coat."
+    },
+    {
+      "rule_id": "MIX-02",
+      "trigger_reagents": [
+        "Sodium Hydroxide"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Dissolving NaOH pellets is strongly exothermic; adding water to pellets or adding pellets too fast can boil and splash corrosive solution.",
+      "mitigation_advice": "Add NaOH pellets slowly, a few at a time, to stirred cold water. Allow cooling between additions and use a heat-resistant vessel."
+    },
+    {
+      "rule_id": "MIX-03",
+      "trigger_reagents": [
+        "Lysozyme",
+        "Proteinase K"
+      ],
+      "severity": "MEDIUM",
+      "warning_message": "Enzymes must be added last, after the buffer, salts and pH are set - adding them early exposes them to extreme pH, heat or denaturants.",
+      "mitigation_advice": "Prepare and pH the buffer first, cool to working temperature, then add enzyme last, mix gently, and keep on ice."
+    },
+    {
+      "rule_id": "MIX-04",
+      "trigger_reagents": [
+        "TEMED",
+        "Ammonium Persulfate"
+      ],
+      "severity": "HIGH",
+      "warning_message": "In PAGE gels, TEMED and ammonium persulfate must be added last - they start polymerisation immediately once combined.",
+      "mitigation_advice": "Prepare the acrylamide mix first, degas if required, then add APS, then TEMED, mix briefly and pour immediately."
+    },
+    {
+      "rule_id": "MIX-05",
+      "trigger_reagents": [
+        "SDS"
+      ],
+      "severity": "MEDIUM",
+      "warning_message": "SDS foams heavily if shaken or added before other components are dissolved; it also denatures enzymes.",
+      "mitigation_advice": "Dissolve salts and buffer first, add SDS slowly with gentle swirling, and add enzymes only after SDS is fully dissolved and the solution is cooled."
+    },
+    {
+      "rule_id": "MIX-06",
+      "trigger_reagents": [
+        "Ethanol",
+        "Sodium Acetate"
+      ],
+      "severity": "MEDIUM",
+      "warning_message": "For ethanol precipitation, add sodium acetate first to set ionic strength and pH, then add cold ethanol - reversing the order reduces yield.",
+      "mitigation_advice": "Add 0.1 volume of 3M sodium acetate pH 5.2 first, mix, then add 2-2.5 volumes of ice-cold ethanol, mix and incubate at -20C."
+    },
+    {
+      "rule_id": "MIX-07",
+      "trigger_reagents": [
+        "Tris base",
+        "Hydrochloric Acid"
+      ],
+      "severity": "LOW",
+      "warning_message": "Tris buffer pH must be set after dissolving Tris base in water; adding HCl before the base is dissolved gives an unstable, inaccurate pH.",
+      "mitigation_advice": "Dissolve Tris base fully in water first, then titrate with HCl to the target pH while monitoring with a calibrated pH meter."
+    },
+    {
+      "rule_id": "MIX-08",
+      "trigger_reagents": [
+        "EDTA",
+        "Magnesium Chloride"
+      ],
+      "severity": "MEDIUM",
+      "warning_message": "EDTA chelates Mg2+; adding EDTA before MgCl2 in polymerase buffers will sequester the cofactor and inhibit the reaction.",
+      "mitigation_advice": "Add MgCl2 to the reaction buffer first, then add EDTA only if the protocol requires it, at the specified final concentration."
+    },
+    {
+      "rule_id": "MIX-09",
+      "trigger_reagents": [
+        "Acrylamide",
+        "Ammonium Persulfate"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Acrylamide monomer must be fully dissolved and the solution degassed before APS/TEMED are added, or polymerisation will be uneven.",
+      "mitigation_advice": "Dissolve acrylamide completely, filter if required, degas, then add APS and TEMED last and pour without delay."
+    },
+    {
+      "rule_id": "MIX-10",
+      "trigger_reagents": [
+        "Glycerol"
+      ],
+      "severity": "LOW",
+      "warning_message": "Glycerol is viscous and mixes slowly; adding it first traps air bubbles and makes accurate pipetting difficult.",
+      "mitigation_advice": "Add aqueous components first, then add glycerol last, mix thoroughly by pipetting up and down, and centrifuge briefly to remove bubbles."
+    },
+    {
+      "rule_id": "MIX-11",
+      "trigger_reagents": [
+        "Beta-mercaptoethanol",
+        "DTT"
+      ],
+      "severity": "MEDIUM",
+      "warning_message": "Reducing agents should be added last and fresh - they oxidise in air and lose activity if added early or heated.",
+      "mitigation_advice": "Add beta-mercaptoethanol or DTT to the final, cooled buffer immediately before use, in a fume hood, and do not heat the solution afterwards."
+    },
+    {
+      "rule_id": "MIX-12",
+      "trigger_reagents": [
+        "Agarose",
+        "Ethidium Bromide"
+      ],
+      "severity": "MEDIUM",
+      "warning_message": "Ethidium bromide (or SYBR Safe) must be added to molten agarose only after it has cooled to about 55-60C, not to boiling agarose.",
+      "mitigation_advice": "Melt agarose, cool to 55-60C with swirling, then add the dye, mix gently and pour. Never add dye to boiling agarose."
+    }
+  ]
+}
