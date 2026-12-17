@@ -7,7 +7,6 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.32%2B-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Bioengineering](https://img.shields.io/badge/Bioengineering-Wet--Lab-2E7D32)](https://en.wikipedia.org/wiki/Bioengineering)
-[![AI-Augmented](https://img.shields.io/badge/AI--Augmented-Safety%20Checker-7B1FA2)](https://github.com/graenvao/bioprep-validator)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://sulrr6ewwsnhffusbpqvr8.streamlit.app/)
 
 **Wet-Lab Calculator & Chemical Safety Protocol Checker**
@@ -68,7 +67,7 @@ The app is data-driven — calculations and checks read from local files, not ha
 | File | Contents |
 |---|---|
 | `data/reagents_db.csv` | **35 common reagents** for molecular biology and microbiology, with formula, molecular weight, category, water solubility, storage temperature, GHS hazard codes, and safety notes. Molecular weights and formulas verified against PubChem. |
-| `data/safety_rules.json` | **30 safety rules** — 18 chemical-incompatibility rules and 12 critical mixing-order rules. Each rule has `rule_id`, `trigger_reagents`, `severity` (`HIGH` / `MEDIUM` / `LOW`), `warning_message`, and `mitigation_advice`. |
+| `data/safety_rules.json` | **35 safety rules** — 24 chemical-incompatibility rules and 11 critical mixing-order rules. Each rule has `rule_id`, `trigger_reagents`, `severity` (`HIGH` / `MEDIUM` / `LOW`), `warning_message`, and `mitigation_advice`. |
 
 Examples covered include sodium azide + acid / heavy metals, bleach + acid (chlorine gas) and bleach + ammonia, acrylamide monomer neurotoxicity, ethidium bromide mutagenicity, acid-to-water mixing, and adding enzymes last after the buffer is prepared.
 
@@ -82,7 +81,7 @@ flowchart TD
     App --> Val[src/validator.py<br/>Incompatibility check<br/>Mixing-order check<br/>Markdown report]
 
     Calc --> CSV[(data/reagents_db.csv<br/>35 reagents<br/>PubChem-verified MW)]
-    Val --> JSON[(data/safety_rules.json<br/>30 rules<br/>18 incompatibility + 12 mixing-order)]
+    Val --> JSON[(data/safety_rules.json<br/>35 rules<br/>24 incompatibility + 11 mixing-order)]
 
     Calc --> Out1[Calculated mass / volume<br/>Scaled recipe table]
     Val --> Out2[Red / Yellow / Green alerts<br/>Protocol report .md]
@@ -102,7 +101,7 @@ bioprep-validator/
 ├── LINKEDIN_POST.md            # LinkedIn drafts for this project
 ├── data/
 │   ├── reagents_db.csv         # 35 reagents, PubChem-verified
-│   └── safety_rules.json       # 30 safety rules
+│   └── safety_rules.json       # 35 safety rules
 ├── src/
 │   ├── __init__.py
 │   ├── calculator.py           # Dilution, mass, unit conversion, recipes

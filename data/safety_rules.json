@@ -28,7 +28,7 @@
       ],
       "severity": "HIGH",
       "warning_message": "Bleach plus acid releases chlorine gas, which is severely irritating and can be fatal in enclosed spaces.",
-      "mitigation_advice": "Never mix bleach with acids or acid cleaners. If mixed accidentally, evacuate, ventilate, and seek help; do not re-enter without respiratory protection."
+      "mitigation_advice": "Do not mix. If mixed, leave the area immediately, alert others, and follow institutional emergency procedures. Do not re-enter or attempt cleanup until trained responders clear the area."
     },
     {
       "rule_id": "INC-04",
@@ -78,7 +78,7 @@
       ],
       "severity": "HIGH",
       "warning_message": "Phenol-chloroform mixtures are toxic, corrosive and volatile; combined exposure increases inhalation and skin-absorption risk.",
-      "mitigation_advice": "Use phenol-chloroform only in a fume hood with nitrile gloves and eye protection. Prepare in small volumes and segregate halogenated organic waste."
+      "mitigation_advice": "Use a fume hood and glove material verified as compatible with the actual phenol/chloroform product and contact duration; do not assume generic nitrile gloves are sufficient. Follow the SDS and institutional SOP."
     },
     {
       "rule_id": "INC-09",
@@ -88,7 +88,7 @@
       ],
       "severity": "MEDIUM",
       "warning_message": "Phenol is corrosive and toxic; strong bases can increase its skin penetration and cause severe burns.",
-      "mitigation_advice": "Wear double gloves and eye protection, work in a fume hood, and neutralise phenol spills with approved spill kits, not with strong base alone."
+      "mitigation_advice": "Treat phenol/base mixtures as corrosive and toxic. Use a fume hood, eye protection, and gloves verified for the actual product; follow the SDS and institutional SOP."
     },
     {
       "rule_id": "INC-10",
@@ -138,17 +138,7 @@
       ],
       "severity": "MEDIUM",
       "warning_message": "Strong acid plus strong base reacts violently exothermically and can splash corrosive liquid.",
-      "mitigation_advice": "Neutralise only in small, controlled amounts with stirring, cooling and PPE. Add the acid slowly to the base solution, or vice versa per SOP, never pour bulk volumes together."
-    },
-    {
-      "rule_id": "INC-15",
-      "trigger_reagents": [
-        "Hydrochloric Acid",
-        "Sodium Hypochlorite (Bleach)"
-      ],
-      "severity": "HIGH",
-      "warning_message": "Hydrochloric acid plus bleach releases chlorine gas (duplicate of the bleach-acid rule, listed for acid-specific search).",
-      "mitigation_advice": "Treat HCl and bleach as incompatible. Store separately, never mix for cleaning, and evacuate if chlorine odour is detected."
+      "mitigation_advice": "Acid-base neutralisation is exothermic and concentration-dependent. Follow an approved SOP for the actual concentrations and scale; do not improvise the addition order or rate."
     },
     {
       "rule_id": "INC-16",
@@ -179,6 +169,76 @@
       "severity": "MEDIUM",
       "warning_message": "Ethanol is flammable; bleach is an oxidiser - together they increase fire risk and can form chloroform and other hazardous products.",
       "mitigation_advice": "Never mix ethanol with bleach. Use ethanol and bleach for disinfection at different times, with rinsing and ventilation between steps."
+    },
+    {
+      "rule_id": "INC-19",
+      "trigger_reagents": [
+        "Sodium Azide",
+        "Acetic Acid"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Sodium azide with acid can generate highly toxic hydrazoic acid gas.",
+      "mitigation_advice": "Never acidify azide solutions or azide waste. Segregate azide waste and follow institutional EHS procedures."
+    },
+    {
+      "rule_id": "INC-20",
+      "trigger_reagents": [
+        "Sodium Azide",
+        "Chloroform"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Sodium azide and chloroform can form highly explosive diazidomethane.",
+      "mitigation_advice": "Never combine sodium azide with chloroform or other halogenated solvents. Segregate waste and contact EHS if mixed."
+    },
+    {
+      "rule_id": "INC-21",
+      "trigger_reagents": [
+        "Sodium Hypochlorite (Bleach)",
+        "Isopropanol"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Bleach and isopropanol can react to form hazardous chlorinated products and release toxic vapours.",
+      "mitigation_advice": "Never mix bleach with isopropanol. Use disinfectants separately with rinsing and ventilation between steps."
+    },
+    {
+      "rule_id": "INC-22",
+      "trigger_reagents": [
+        "Sodium Hypochlorite (Bleach)",
+        "DTT"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Bleach is a strong oxidiser and DTT is a reducing agent; mixing can cause a vigorous reaction and hazardous vapours.",
+      "mitigation_advice": "Never mix bleach with DTT or other reducing agents. Segregate waste."
+    },
+    {
+      "rule_id": "INC-23",
+      "trigger_reagents": [
+        "Sodium Hypochlorite (Bleach)",
+        "Methanol"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Bleach and methanol can react to form hazardous chlorinated products and toxic vapours.",
+      "mitigation_advice": "Never mix bleach with methanol. Use disinfectants separately with rinsing and ventilation between steps."
+    },
+    {
+      "rule_id": "INC-24",
+      "trigger_reagents": [
+        "Sodium Hypochlorite (Bleach)",
+        "Ammonia"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Bleach and ammonia can generate toxic chloramine vapours.",
+      "mitigation_advice": "Never mix bleach with ammonia or ammonium-containing cleaners. If mixed, leave the area and follow emergency procedures."
+    },
+    {
+      "rule_id": "INC-25",
+      "trigger_reagents": [
+        "Sodium Azide",
+        "Copper"
+      ],
+      "severity": "HIGH",
+      "warning_message": "Sodium azide can form shock-sensitive explosive metal azides with copper and other heavy metals.",
+      "mitigation_advice": "Keep azide away from copper, lead, brass, and other heavy-metal plumbing/fixtures. Follow institutional azide waste procedures."
     }
   ],
   "mixing_order_rules": [
@@ -259,16 +319,6 @@
       "severity": "MEDIUM",
       "warning_message": "EDTA chelates Mg2+; adding EDTA before MgCl2 in polymerase buffers will sequester the cofactor and inhibit the reaction.",
       "mitigation_advice": "Add MgCl2 to the reaction buffer first, then add EDTA only if the protocol requires it, at the specified final concentration."
-    },
-    {
-      "rule_id": "MIX-09",
-      "trigger_reagents": [
-        "Acrylamide",
-        "Ammonium Persulfate"
-      ],
-      "severity": "HIGH",
-      "warning_message": "Acrylamide monomer must be fully dissolved and the solution degassed before APS/TEMED are added, or polymerisation will be uneven.",
-      "mitigation_advice": "Dissolve acrylamide completely, filter if required, degas, then add APS and TEMED last and pour without delay."
     },
     {
       "rule_id": "MIX-10",

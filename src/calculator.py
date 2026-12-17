@@ -15,6 +15,7 @@ Volume units supported: L, mL, uL (also µL / μL).
 from __future__ import annotations
 
 import csv
+import math
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -44,7 +45,9 @@ def _parse_mw(raw: str | None) -> float | None:
     try:
         value = float(raw)
     except ValueError:
-        return None
+        raise ValueError(f"Invalid molecular weight in reagents database: {raw!r}")
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError(f"Invalid molecular weight in reagents database: {raw!r}")
     return value
 
 
@@ -74,6 +77,8 @@ def load_reagents(csv_path: str | Path | None = None) -> dict[str, dict]:
             name = (row.get("reagent_name") or "").strip()
             if not name:
                 continue
+            if any(existing.lower() == name.lower() for existing in reagents):
+                raise ValueError(f"Duplicate reagent name in database: {name}")
             mw = _parse_mw(row.get("molecular_weight_g_mol"))
             reagents[name] = {
                 "reagent_name": name,
@@ -146,14 +151,8 @@ def _normalise_conc_unit(unit: str) -> str:
     if u in _MOLAR_FACTORS or u in ("mg/mL", "ug/mL", "%"):
         return u
     low = u.lower()
-    if low in ("m", "mol/l"):
+    if low == "mol/l":
         return "M"
-    if low == "mm":
-        return "mM"
-    if low == "um":
-        return "uM"
-    if low == "nm":
-        return "nM"
     if low in ("mg/ml", "mg/ml ", "mg per ml"):
         return "mg/mL"
     if low in ("ug/ml", "µg/ml"):
@@ -171,11 +170,11 @@ def _normalise_volume_unit(unit: str) -> str:
     if u in _VOLUME_FACTORS:
         return u
     low = u.lower()
-    if low in ("l", "litre", "liter", "litres", "liters"):
+    if low in ("litre", "liter", "litres", "liters"):
         return "L"
-    if low in ("ml", "millilitre", "milliliter", "millilitres", "milliliters"):
+    if low in ("millilitre", "milliliter", "millilitres", "milliliters"):
         return "mL"
-    if low in ("ul", "microlitre", "microliter", "microlitres", "microliters"):
+    if low in ("microlitre", "microliter", "microlitres", "microliters"):
         return "uL"
     raise ValueError(f"Unknown volume unit: {unit!r}")
 
@@ -185,6 +184,8 @@ def _require_positive(value: float, label: str) -> float:
         v = float(value)
     except (TypeError, ValueError):
         raise ValueError(f"{label} must be a number, got {value!r}")
+    if not math.isfinite(v):
+        raise ValueError(f"{label} must be a finite number, got {v}")
     if v < 0:
         raise ValueError(f"{label} must not be negative, got {v}")
     return v
@@ -208,7 +209,7 @@ def to_molar(value: float, unit: str, molecular_weight: float | None = None) -> 
             "but none was given (MW is N/A for this reagent)."
         )
     mw = float(molecular_weight)
-    if mw <= 0:
+    if not math.isfinite(mw) or mw <= 0:
         raise ValueError("Molecular weight must be positive")
     if u == "mg/mL":
         grams_per_litre = v  # 1 mg/mL == 1 g/L
@@ -237,7 +238,7 @@ def from_molar(molar_value: float, unit: str, molecular_weight: float | None = N
             "but none was given (MW is N/A for this reagent)."
         )
     mw = float(molecular_weight)
-    if mw <= 0:
+    if not math.isfinite(mw) or mw <= 0:
         raise ValueError("Molecular weight must be positive")
     grams_per_litre = m * mw
     if u == "mg/mL":
@@ -296,8 +297,14 @@ def calculate_dilution(
     C2 > C1 (after conversion to M — you cannot dilute to a concentration
     higher than the stock).
     """
-    c1_m = to_molar(c1, c1_unit, molecular_weight)
-    c2_m = to_molar(c2, c2_unit, molecular_weight)
+    mass_factors = {"mg/mL": 1.0, "ug/mL": 1e-3, "%": 10.0}
+    c1_u, c2_u = _normalise_conc_unit(c1_unit), _normalise_conc_unit(c2_unit)
+    if c1_u in mass_factors and c2_u in mass_factors:
+        c1_m = _require_positive(c1, "Stock concentration (C1)") * mass_factors[c1_u]
+        c2_m = _require_positive(c2, "Target concentration (C2)") * mass_factors[c2_u]
+    else:
+        c1_m = to_molar(c1, c1_unit, molecular_weight)
+        c2_m = to_molar(c2, c2_unit, molecular_weight)
     v2_unit_n = _normalise_volume_unit(v2_unit)
     v2_l = _require_positive(v2, "Final volume (V2)") * _VOLUME_FACTORS[v2_unit_n]
     if v2_l <= 0:
@@ -306,12 +313,14 @@ def calculate_dilution(
         raise ValueError("Stock concentration (C1) must be greater than 0")
     if c2_m <= 0:
         raise ValueError("Target concentration (C2) must be greater than 0")
-    if c2_m > c1_m:
+    if c2_m > c1_m and not math.isclose(c2_m, c1_m, rel_tol=1e-12):
         raise ValueError(
             f"Target concentration ({c2_m} M) is higher than the stock "
             f"concentration ({c1_m} M); dilution cannot concentrate a solution."
         )
-    v1_l = c2_m * v2_l / c1_m
+    v1_l = (c2_m / c1_m) * v2_l
+    if not math.isfinite(v1_l) or v1_l <= 0:
+        raise ValueError("Dilution result is outside the supported numerical range")
     v1_ml = v1_l * 1000.0
     return {
         "c1": float(c1),
@@ -362,7 +371,7 @@ def calculate_mass(
             "mixture has no single-molecule MW)."
         )
     mw = float(molecular_weight)
-    if mw <= 0:
+    if not math.isfinite(mw) or mw <= 0:
         raise ValueError("Molecular weight must be positive")
     molar = to_molar(molarity, molarity_unit, molecular_weight)
     vol_unit = _normalise_volume_unit(volume_unit)
@@ -406,6 +415,17 @@ def calculate_mass_for_reagent(
     info = get_reagent_info(reagent_name, csv_path)
     if info is None:
         raise ValueError(f"Unknown reagent: {reagent_name!r}")
+    liquid_or_aqueous = {
+        "hydrochloric acid", "sodium hypochlorite (bleach)", "ethanol",
+        "methanol", "isopropanol", "acetic acid", "chloroform", "phenol",
+        "temed", "beta-mercaptoethanol", "glycerol",
+    }
+    if info["reagent_name"].lower() in liquid_or_aqueous:
+        raise ValueError(
+            f"{info['reagent_name']} is normally supplied as a liquid or aqueous "
+            "stock, so a solid-weighing mass is misleading. Use the actual "
+            "product concentration with the dilution calculator instead."
+        )
     if _is_molarity_unsuitable(info):
         raise ValueError(
             f"Cannot calculate a molarity-based mass for {info['reagent_name']}: "
@@ -438,7 +458,7 @@ _BUFFER_RECIPES: dict[str, dict] = {
         "components": [
             {"name": "NaCl", "amount_per_L": 8.0, "unit": "g", "notes": "From CSV, MW 58.44"},
             {"name": "KCl", "amount_per_L": 0.2, "unit": "g", "notes": "Potassium chloride"},
-            {"name": "Na2HPO4", "amount_per_L": 1.44, "unit": "g", "notes": "Disodium hydrogen phosphate — not in reagents_db.csv; standard PBS component"},
+            {"name": "Na2HPO4", "amount_per_L": 1.44, "unit": "g", "notes": "Anhydrous disodium hydrogen phosphate — not in reagents_db.csv; standard PBS component"},
             {"name": "KH2PO4", "amount_per_L": 0.24, "unit": "g", "notes": "Potassium dihydrogen phosphate — not in reagents_db.csv; standard PBS component"},
         ],
         "steps": [
@@ -562,14 +582,14 @@ def get_buffer_recipe(buffer_name: str, target_volume_ml: float) -> dict:
         volume_ml = float(target_volume_ml)
     except (TypeError, ValueError):
         raise ValueError(f"Target volume must be a number, got {target_volume_ml!r}")
-    if volume_ml <= 0:
-        raise ValueError("Target volume must be greater than 0 mL")
+    if not math.isfinite(volume_ml) or volume_ml <= 0:
+        raise ValueError("Target volume must be a positive finite number of mL")
     scale = volume_ml / 1000.0
     recipe = _BUFFER_RECIPES[canonical]
     components = [
         {
             "name": comp["name"],
-            "amount": round(comp["amount_per_L"] * scale, 4),
+            "amount": comp["amount_per_L"] * scale,
             "unit": comp["unit"],
             "notes": comp["notes"],
         }
@@ -579,7 +599,13 @@ def get_buffer_recipe(buffer_name: str, target_volume_ml: float) -> dict:
         "buffer_name": canonical,
         "target_volume_ml": volume_ml,
         "components": components,
-        "steps": list(recipe["steps"]),
+        "steps": [
+            step.replace("~800 mL", f"~{volume_ml * 0.8:g} mL")
+                .replace("autoclaving (121°C, 15 min)", "a validated liquid autoclave cycle for the volume/container/load")
+                .replace("autoclave (121°C, 15 min)", "sterilise using a validated liquid autoclave cycle for the volume/container/load")
+                .replace("Autoclave (121°C, 15 min)", "Sterilise using a validated liquid autoclave cycle for the volume/container/load")
+            for step in recipe["steps"]
+        ],
     }
 
 

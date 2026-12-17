@@ -2,9 +2,7 @@
 
 Tab 1: Molarity & Dilution Calculator (with reagent info card)
 Tab 2: Standard Buffer & Media Recipe Builder
-Tab 3: AI Protocol Safety & Step Validator (rule-based keyword matcher —
-     the name in the tab is kept from the project brief; the validator
-     itself is documented as rule-based in src/validator.py)
+Tab 3: Protocol Compatibility and Step Checker (rule-based)
 
 Run with:  streamlit run app.py
 """
@@ -54,6 +52,13 @@ def _reagent_markdown(recipe: dict) -> str:
         lines.append(f"{i}. {step}")
     lines.append("")
     return "\n".join(lines)
+
+
+def _fmt(value: float) -> str:
+    """Adaptive significant-figure formatting; positive values never show as zero."""
+    if value == 0:
+        return "0"
+    return f"{value:.4g}"
 
 
 def _reagent_csv(recipe: dict) -> str:
@@ -125,9 +130,9 @@ def main() -> None:
         if st.button("Calculate mass", key="calc_mass"):
             try:
                 result = calculate_mass_for_reagent(selected, molarity, molarity_unit, volume, volume_unit)
-                st.success(f"Weigh out **{result['mass_g']:.4f} g ({result['mass_mg']:.2f} mg)** of {selected}.")
+                st.success(f"Weigh out **{_fmt(result['mass_g'])} g ({_fmt(result['mass_mg'])} mg)** of {selected}. Check the bottle form/hydrate matches the database entry.")
                 st.metric("Molecular weight used", f"{result['molecular_weight']} g/mol")
-                st.metric("Mass", f"{result['mass_g']:.4f} g")
+                st.metric("Mass", f"{_fmt(result['mass_g'])} g")
             except ValueError as exc:
                 st.error(str(exc))
 
@@ -135,10 +140,10 @@ def main() -> None:
         c1, c1u = st.columns(2)
         with c1:
             stock_conc = st.number_input("Stock concentration (C₁)", min_value=0.0, value=1.0, step=0.1, format="%.4f", key="c1")
-            stock_unit = st.selectbox("Stock unit", ["M", "mM", "uM", "nM", "mg/mL", "ug/mL", "%"], key="c1_unit")
+            stock_unit = st.selectbox("Stock unit", ["M", "mM", "uM", "nM", "mg/mL", "ug/mL", "% (w/v)"], key="c1_unit")
         with c1u:
             target_conc = st.number_input("Target concentration (C₂)", min_value=0.0, value=0.1, step=0.01, format="%.4f", key="c2")
-            target_unit = st.selectbox("Target unit", ["M", "mM", "uM", "nM", "mg/mL", "ug/mL", "%"], key="c2_unit")
+            target_unit = st.selectbox("Target unit", ["M", "mM", "uM", "nM", "mg/mL", "ug/mL", "% (w/v)"], key="c2_unit")
         v2, v2u = st.columns(2)
         with v2:
             final_vol = st.number_input("Final volume (V₂)", min_value=0.0, value=100.0, step=1.0, key="v2")
@@ -148,12 +153,12 @@ def main() -> None:
             try:
                 mw = info["molecular_weight"]
                 # Mass-based units need a MW; molar-only conversions do not.
-                needs_mw = stock_unit in ("mg/mL", "ug/mL", "%") or target_unit in ("mg/mL", "ug/mL", "%")
+                needs_mw = stock_unit in ("mg/mL", "ug/mL", "% (w/v)") or target_unit in ("mg/mL", "ug/mL", "% (w/v)")
                 if needs_mw and mw is None:
                     raise ValueError("This conversion needs a molecular weight, but it is N/A for the selected reagent.")
                 result = calculate_dilution(stock_conc, stock_unit, target_conc, target_unit, final_vol, final_vol_unit, mw)
-                st.success(f"Take **{result['v1_ml']:.2f} mL** of stock and make up to {result['v2_ml']:.2f} mL.")
-                st.metric("Stock volume (V₁)", f"{result['v1_ml']:.2f} mL")
+                st.success(f"Take **{_fmt(result['v1_ml'])} mL** of stock and make up to {_fmt(result['v2_ml'])} mL.")
+                st.metric("Stock volume (V₁)", f"{_fmt(result['v1_ml'])} mL")
                 st.caption(f"C₁ = {result['c1_M']:.6g} M, C₂ = {result['c2_M']:.6g} M, V₂ = {result['v2_ml']:.2f} mL")
             except ValueError as exc:
                 st.error(str(exc))
@@ -193,7 +198,7 @@ def main() -> None:
 
     # ------------------------------------------------------------------ Tab 3
     with tab3:
-        st.header("AI Protocol Safety & Step Validator")
+        st.header("Protocol Compatibility and Step Checker")
         st.caption(
             "Rule-based check against safety_rules.json (incompatibility + "
             "mixing order). It is not an AI model and does not replace SDS / EHS review."
@@ -205,15 +210,23 @@ def main() -> None:
             placeholder="e.g.\n1. Dissolve Tris base in 800 mL water.\n2. Add water to concentrated acid...\n3. Add enzyme last...",
         )
         if st.button("Validate protocol", key="validate"):
-            result = validate_protocol(chosen, protocol_text)
+            st.session_state["validation_result"] = validate_protocol(chosen, protocol_text)
+            st.session_state["validation_inputs"] = (list(chosen), protocol_text)
+        if "validation_result" in st.session_state:
+            result = st.session_state["validation_result"]
+            chosen, protocol_text = st.session_state["validation_inputs"]
             summary = result["summary"]
             overall = result["overall_status"]
             if overall == "RED":
                 st.error(f"🔴 RED — {summary['HIGH']} HIGH alert(s). Stop and fix before proceeding.")
             elif overall == "YELLOW":
                 st.warning(f"🟡 YELLOW — {summary['MEDIUM']} MEDIUM alert(s). Review before proceeding.")
+            elif overall == "ADVISORY":
+                st.info(f"🔵 ADVISORY — {summary['LOW']} LOW alert(s).")
+            elif overall == "NOT_ASSESSED":
+                st.info("⚪ NOT ASSESSED — select reagents or enter protocol steps.")
             else:
-                st.success("🟢 GREEN — No alerts detected. Follow standard PPE and waste rules anyway.")
+                st.info("⚪ NO RULE MATCHES — safety has not been established. Review the SDS and institutional procedures.")
             col_h, col_m, col_l, col_t = st.columns(4)
             col_h.metric("HIGH", summary["HIGH"])
             col_m.metric("MEDIUM", summary["MEDIUM"])

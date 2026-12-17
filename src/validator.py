@@ -7,8 +7,8 @@ and (b) whether the draft protocol text describes a dangerous mixing
 order (e.g. adding water to concentrated acid).
 
 Severity levels come straight from the JSON: HIGH / MEDIUM / LOW.
-Overall status: RED if any HIGH alert, YELLOW if any MEDIUM without
-HIGH, GREEN if no alerts.
+Overall status is RED, YELLOW, ADVISORY, NO_RULE_MATCHES, or
+NOT_ASSESSED. No status means a protocol is safe.
 """
 
 from __future__ import annotations
@@ -40,6 +40,19 @@ def load_safety_rules(json_path: str | Path | None = None) -> dict:
     for key in ("incompatibility_rules", "mixing_order_rules"):
         if key not in data or not isinstance(data[key], list):
             raise ValueError(f"Safety rules JSON is missing '{key}' list")
+    seen_ids = set()
+    for key in ("incompatibility_rules", "mixing_order_rules"):
+        if not data[key]:
+            raise ValueError(f"Safety rules JSON '{key}' must not be empty")
+        for rule in data[key]:
+            rid = rule.get("rule_id")
+            if not rid or rid in seen_ids:
+                raise ValueError(f"Duplicate or missing safety rule_id: {rid!r}")
+            seen_ids.add(rid)
+            if rule.get("severity") not in _SEVERITIES:
+                raise ValueError(f"Invalid severity for {rid}: {rule.get('severity')!r}")
+            if not rule.get("trigger_reagents") or not rule.get("warning_message") or not rule.get("mitigation_advice"):
+                raise ValueError(f"Incomplete safety rule: {rid}")
     return {
         "incompatibility_rules": list(data["incompatibility_rules"]),
         "mixing_order_rules": list(data["mixing_order_rules"]),
@@ -62,31 +75,31 @@ def _base_name(name: str) -> str:
     return _normalise_name(re.sub(r"\([^)]*\)", "", str(name))).strip()
 
 
-def _names_match(trigger: str, selected: str) -> bool:
-    """True if a rule trigger name matches a user-selected reagent name.
+_ALIASES = {
+    "bleach": "sodium hypochlorite",
+    "naocl": "sodium hypochlorite",
+    "hcl": "hydrochloric acid",
+    "nan3": "sodium azide",
+    "naoh": "sodium hydroxide",
+    "aps": "ammonium persulfate",
+    "etbr": "ethidium bromide",
+    "β-mercaptoethanol": "beta-mercaptoethanol",
+    "bme": "beta-mercaptoethanol",
+    "ammonium hydroxide": "ammonia",
+    "copper sulfate": "copper",
+    "copper sulphate": "copper",
+    "cuso4": "copper",
+}
 
-    Handles: exact match, one name being a substring of the other
-    (e.g. 'Bleach' vs 'Sodium Hypochlorite (Bleach)'), parenthetical
-    aliases, and the bleach <-> sodium hypochlorite alias.
-    A single shared word (e.g. 'sodium') is NOT enough to match.
-    """
-    t = _normalise_name(trigger)
-    s = _normalise_name(selected)
-    if not t or not s:
-        return False
-    if t == s:
-        return True
-    if _base_name(trigger) == _base_name(selected):
-        return True
-    # Substring match, but only when the shorter side is a meaningful
-    # name fragment (>= 4 chars) — avoids 'acid' matching everything.
-    short, long_ = (t, s) if len(t) <= len(s) else (s, t)
-    if len(short) >= 4 and short in long_:
-        return True
-    # Bleach alias: 'bleach' <-> 'sodium hypochlorite'.
-    if ("bleach" in t and "hypochlorite" in s) or ("bleach" in s and "hypochlorite" in t):
-        return True
-    return False
+
+def _canonical_name(name: str) -> str:
+    base = _base_name(name)
+    return _ALIASES.get(base, base)
+
+
+def _names_match(trigger: str, selected: str) -> bool:
+    """Exact canonical-name or curated-alias match; never substring match."""
+    return _canonical_name(trigger) == _canonical_name(selected)
 
 
 def _make_alert(rule: dict, matched_reagents: list[str]) -> dict:
@@ -123,12 +136,16 @@ def check_incompatibility(selected_reagents: list[str] | None) -> list[dict]:
     for rule in rules["incompatibility_rules"]:
         triggers = rule.get("trigger_reagents") or []
         matched: list[str] = []
+        satisfied = 0
         for trigger in triggers:
-            for sel in selected:
-                if _names_match(trigger, sel) and sel not in matched:
-                    matched.append(sel)
+            hits = [sel for sel in selected if _names_match(trigger, sel)]
+            if hits:
+                satisfied += 1
+                for hit in hits:
+                    if hit not in matched:
+                        matched.append(hit)
         needed = 1 if len(triggers) <= 1 else 2
-        if len(matched) >= needed:
+        if satisfied >= needed:
             alerts.append(_make_alert(rule, matched))
     return alerts
 
@@ -146,10 +163,11 @@ _MIXING_PATTERNS: dict[str, list[str]] = {
         r"\badd(?:ing)?\s+water\s+to\s+.*\bacid\b",
         r"\bpour(?:ing)?\s+water\s+(?:into|to|on(?:to)?)\s+.*\bacid\b",
         r"\bwater\s+into\s+(concentrated\s+)?acid\b",
+        r"\badd(?:ing)?\s+water\s+into\s+(?:concentrated\s+)?(?:hcl|hydrochloric\s+acid|acid)\b",
     ],
     "MIX-02": [
         r"\bwater\s+to\s+(naoh|sodium\s+hydroxide)\b",
-        r"\badd(?:ing)?\s+water\s+to\s+.*\b(?:naoh|sodium\s+hydroxide)\b",
+        r"\badd(?:ing)?\s+water\s+(?:to|into)\s+.*\b(?:naoh|sodium\s+hydroxide)\b",
         r"\bpour(?:ing)?\s+water\s+(?:onto|on)\s+(?:naoh|sodium\s+hydroxide)\b",
         r"\b(?:naoh|sodium\s+hydroxide)\b.{0,40}\bpellets?\b.{0,40}\b(?:too fast|quickly|all at once)\b",
         r"\badd(?:ing)?\s+(?:naoh|sodium\s+hydroxide)\s+pellets?\s+(?:too fast|quickly|all at once)\b",
@@ -161,12 +179,9 @@ _MIXING_PATTERNS: dict[str, list[str]] = {
         r"\benzyme\s+before\s+buffer\b",
     ],
     "MIX-04": [
-        r"\badd(?:ing)?\s+temed\s+(?:first|before)\b",
-        r"\badd(?:ing)?\s+aps\s+(?:first|before)\b",
-        r"\btemed\b.{0,30}\bbefore\s+(?:acrylamide|buffer|mix)\b",
-        r"\baps\b.{0,30}\bbefore\s+(?:acrylamide|buffer)\b",
-        r"\btemed\s+first\b",
-        r"\baps\s+first\b",
+        r"\badd(?:ing)?\s+(?:temed|aps|ammonium\s+persulfate)\s+(?:first|before\s+(?:acrylamide|buffer|mix))\b",
+        r"\b(?:temed|aps|ammonium\s+persulfate)\b.{0,30}\bbefore\s+(?:acrylamide|buffer|mix)\b",
+        r"\badd(?:ing)?\s+ammonium\s+persulfate\s+first\b",
     ],
     "MIX-05": [
         r"\badd(?:ing)?\s+sds\s+(?:first|before)\b",
@@ -187,12 +202,6 @@ _MIXING_PATTERNS: dict[str, list[str]] = {
     "MIX-08": [
         r"\badd(?:ing)?\s+edta\s+before\s+(?:mgcl2|magnesium)\b",
         r"\bedta\s+before\s+(?:mgcl2|magnesium\s+chloride)\b",
-    ],
-    "MIX-09": [
-        r"\badd(?:ing)?\s+(?:aps|temed)\s+before\s+acrylamide\b",
-        r"\baps\b.{0,30}\bbefore\s+acrylamide\b",
-        r"\badd(?:ing)?\s+aps\s+first\b",
-        r"\badd(?:ing)?\s+temed\s+before\s+acrylamide\b",
     ],
     "MIX-10": [
         r"\badd(?:ing)?\s+glycerol\s+(?:first|before)\b",
@@ -221,7 +230,16 @@ def check_mixing_order(protocol_text: str | None) -> list[dict]:
     """
     if not protocol_text or not str(protocol_text).strip():
         return []
-    text = re.sub(r"\s+", " ", str(protocol_text).lower()).strip()
+    raw_clauses = re.split(r"[.;\n]+", str(protocol_text).lower())
+    clauses = []
+    for clause in raw_clauses:
+        clause = re.sub(r"\s+", " ", clause).strip()
+        if not clause:
+            continue
+        if re.search(r"\b(never|do not|don't|avoid|must not)\b", clause):
+            continue
+        clauses.append(clause)
+    text = " ".join(clauses)
     rules = load_safety_rules()
     by_id = {r.get("rule_id"): r for r in rules["mixing_order_rules"]}
     alerts: list[dict] = []
@@ -229,7 +247,7 @@ def check_mixing_order(protocol_text: str | None) -> list[dict]:
         rule = by_id.get(rule_id)
         if rule is None:
             continue
-        if any(re.search(p, text) for p in patterns):
+        if any(re.search(p, clause) for clause in clauses for p in patterns):
             matched = [t for t in (rule.get("trigger_reagents") or []) if _normalise_name(t) in text]
             alerts.append(_make_alert(rule, matched))
     return alerts
@@ -249,7 +267,16 @@ def validate_protocol(
     "LOW": n, "total": n}, "overall_status": "RED"/"YELLOW"/"GREEN",
     "safe": bool}``. Empty inputs give GREEN with 0 alerts.
     """
-    alerts = check_incompatibility(selected_reagents) + check_mixing_order(protocol_text)
+    selected = [str(r).strip() for r in (selected_reagents or []) if str(r).strip()]
+    text = str(protocol_text or "").lower()
+    recognised = []
+    rules = load_safety_rules()
+    names = {trigger for rule in rules["incompatibility_rules"] for trigger in rule["trigger_reagents"]}
+    names.update(_ALIASES.keys())
+    for name in sorted(names, key=len, reverse=True):
+        if re.search(r"(?<![a-z0-9])" + re.escape(name.lower()) + r"(?![a-z0-9])", text):
+            recognised.append(name)
+    alerts = check_incompatibility(selected + recognised) + check_mixing_order(protocol_text)
     # De-duplicate by rule_id, keeping the first occurrence.
     seen: set[str] = set()
     unique: list[dict] = []
@@ -264,17 +291,22 @@ def validate_protocol(
         sev = alert.get("severity")
         if sev in summary:
             summary[sev] += 1
-    if summary["HIGH"] > 0:
+    if not selected and not str(protocol_text or "").strip():
+        overall = "NOT_ASSESSED"
+    elif summary["HIGH"] > 0:
         overall = "RED"
     elif summary["MEDIUM"] > 0:
         overall = "YELLOW"
+    elif summary["LOW"] > 0:
+        overall = "ADVISORY"
     else:
-        overall = "GREEN"
+        overall = "NO_RULE_MATCHES"
     return {
         "alerts": unique,
         "summary": summary,
         "overall_status": overall,
-        "safe": overall == "GREEN",
+        "safe": False,
+        "recognised_reagents": recognised,
     }
 
 
@@ -293,8 +325,8 @@ def generate_markdown_report(
         selected_reagents, protocol_text
     )
     summary = result.get("summary", {"HIGH": 0, "MEDIUM": 0, "LOW": 0, "total": 0})
-    overall = result.get("overall_status", "GREEN")
-    status_label = {"RED": "🔴 RED — STOP", "YELLOW": "🟡 YELLOW — CAUTION", "GREEN": "🟢 GREEN — OK"}.get(
+    overall = result.get("overall_status", "NOT_ASSESSED")
+    status_label = {"RED": "🔴 RED — STOP", "YELLOW": "🟡 YELLOW — REVIEW REQUIRED", "ADVISORY": "🔵 ADVISORY", "NO_RULE_MATCHES": "⚪ NO RULE MATCHES — SAFETY NOT ESTABLISHED", "NOT_ASSESSED": "⚪ NOT ASSESSED"}.get(
         overall, overall
     )
     reagents = [str(r).strip() for r in (selected_reagents or []) if str(r).strip()]
@@ -327,7 +359,7 @@ def generate_markdown_report(
     lines.append("")
     alerts = result.get("alerts", [])
     if not alerts:
-        lines.append("No safety alerts detected. Follow standard lab PPE and waste rules anyway.")
+        lines.append("No matching warnings were found in the selected reagents and recognised protocol phrases. Chemical safety has not been established. Review the SDS and institutional procedures.")
     else:
         for alert in alerts:
             lines.append(f"### {alert.get('rule_id')} — {alert.get('severity')}")
