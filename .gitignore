@@ -32,7 +32,8 @@ env.bak/
 venv.bak/
 
 # Streamlit / pytest
-.streamlit/
+.streamlit/*
+!.streamlit/config.toml
 .pytest_cache/
 .coverage
 htmlcov/

@@ -5,7 +5,7 @@
 # BioPrep Validator
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.32%2B-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.50%2B-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Bioengineering](https://img.shields.io/badge/Bioengineering-Wet--Lab-2E7D32)](https://en.wikipedia.org/wiki/Bioengineering)
 [![AI-Augmented](https://img.shields.io/badge/AI--Augmented-Safety%20Checker-7B1FA2)](https://github.com/graenvao/bioprep-validator)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://sulrr6ewwsnhffusbpqvr8.streamlit.app/)
@@ -35,6 +35,11 @@ BioPrep Validator 帮助分子生物学和微生物学专业的学生正确配�
 
 BioPrep Validator 将计算、配方和安全检查集中到一个地方，让配制过程可重复、可审查。
 
+## 工作台更新
+
+四个工作区，提供氯化钠教学示例、输入不变时保留计算结果、JSON 导出及
+参考文件 SHA-256 标识。没有匹配到安全规则不代表方案安全。
+
 ## 功能
 
 ### 1. 摩尔浓度与稀释计算器
@@ -58,7 +63,7 @@ BioPrep Validator 将计算、配方和安全检查集中到一个地方，让�
 ### 3. 实验方案安全与步骤验证器
 
 - **Protocol Safety & Step Validator：** 选择要使用的试剂并粘贴实验方案草稿。验证器会根据精选的安全规则数据库，比对试剂组合和步骤顺序。
-- **红 / 黄 / 绿警报：** `HIGH` 严重程度以红色显示，`MEDIUM` 以黄色显示，安全的方案以绿色显示。
+- **审查状态：** HIGH 和 MEDIUM 需要审查；ADVISORY、NO RULE MATCHES、NOT ASSESSED 分别表示不同的状态。任何状态都不能证明安全。
 - **可下载的实验方案报告：** 将验证结果导出为 `.md` 报告，用于实验记录本或提交导师审阅。
 
 ## 数据
@@ -76,7 +81,7 @@ BioPrep Validator 将计算、配方和安全检查集中到一个地方，让�
 
 ```mermaid
 flowchart TD
-    User([User<br/>Student / Researcher]) --> App[app.py<br/>Streamlit UI<br/>3 tabs]
+    User([User<br/>Student / Researcher]) --> App[app.py<br/>Streamlit UI<br/>4 tabs]
 
     App --> Calc[src/calculator.py<br/>Dilution C1V1=C2V2<br/>Mass from molarity<br/>Buffer recipes]
     App --> Val[src/validator.py<br/>Incompatibility check<br/>Mixing-order check<br/>Markdown report]
@@ -85,7 +90,7 @@ flowchart TD
     Val --> JSON[(data/safety_rules.json<br/>30 rules<br/>18 incompatibility + 12 mixing-order)]
 
     Calc --> Out1[Calculated mass / volume<br/>Scaled recipe table]
-    Val --> Out2[Red / Yellow / Green alerts<br/>Protocol report .md]
+    Val --> Out2[Rule-matched alerts<br/>Protocol report .md]
 
     Tests[tests/test_calculator.py<br/>pytest] --> Calc
 ```
@@ -96,7 +101,7 @@ flowchart TD
 
 ```text
 bioprep-validator/
-├── app.py                      # Streamlit app — 3 tabs
+├── app.py                      # Streamlit app — 4 tabs
 ├── requirements.txt            # Python dependencies
 ├── README.md                   # This file
 ├── LINKEDIN_POST.md            # LinkedIn drafts for this project
@@ -157,7 +162,7 @@ pytest tests/test_calculator.py -v
 
 1. **Tab 1 — Molarity & Dilution Calculator：** 选择一种试剂，查看其储存条件和 GHS 信息卡，然后计算需要称量的质量或需要移取的储备液体积。
 2. **Tab 2 — Buffer & Media Recipe Builder：** 选择 1× PBS、1 M Tris-HCl pH 8.0、0.5 M EDTA pH 8.0、1× TAE 或 LB Broth，输入目标体积，然后按换算后的配方操作。
-3. **Tab 3 — Protocol Safety & Step Validator：** 选择计划使用的试剂，粘贴实验方案草稿步骤，点击验证，查看红 / 黄 / 绿警报。开始实验前请先下载 `.md` 报告。
+3. **Tab 3 — Protocol Safety & Step Validator：** 选择计划使用的试剂，粘贴实验方案草稿步骤，点击验证，查看匹配的警报和规则覆盖范围。下载 `.md` 报告供导师审查；无匹配不等于批准。
 
 ## 技术栈
 

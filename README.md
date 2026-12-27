@@ -5,7 +5,7 @@
 # BioPrep Validator
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.32%2B-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.50%2B-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Bioengineering](https://img.shields.io/badge/Bioengineering-Wet--Lab-2E7D32)](https://en.wikipedia.org/wiki/Bioengineering)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://sulrr6ewwsnhffusbpqvr8.streamlit.app/)
 
@@ -34,6 +34,20 @@ Wet-lab work looks simple on paper, but small preparation errors compound quickl
 
 BioPrep Validator brings the calculation, the recipe, and the safety check into one place, so preparation is reproducible and reviewable.
 
+## Workbench upgrade
+
+- Distinct calculation, recipe, protocol review and reference workspaces, with a
+  benign sodium chloride classroom example.
+- Calculation and recipe records remain visible after unrelated interactions.
+  If an input changes the stale result and export are withheld until recalculated.
+- Exact normalization basis is displayed: absolute molar units use mol/L,
+  while mass-only dilution comparisons use g/L without requiring a fictitious
+  molecular weight.
+- JSON calculation and recipe records and reviewed-draft Markdown identify the
+  exact local reference files with SHA-256 fingerprints.
+- Reference table, recognized reagent references, and explicit no-match /
+  not-assessed states support human review. No status is a safety approval.
+
 ## Features
 
 ### 1. Molarity & Dilution Calculator
@@ -57,7 +71,7 @@ Enter a target volume and get a scaled ingredient list, preparation steps, and a
 ### 3. Protocol Safety & Step Validator
 
 - **Protocol Safety & Step Validator:** select your reagents and paste a draft protocol. The validator matches reagent combinations and step order against a curated safety-rules database.
-- **Red / Yellow / Green alerts:** `HIGH` severity is shown in red, `MEDIUM` in yellow, and a clean protocol in green.
+- **Review statuses:** HIGH and MEDIUM alerts require review; ADVISORY, NO RULE MATCHES and NOT ASSESSED are distinct states. No status establishes safety.
 - **Downloadable protocol report:** export the validation result as a `.md` report for your lab notebook or supervisor review.
 
 ## Data
@@ -75,7 +89,7 @@ Examples covered include sodium azide + acid / heavy metals, bleach + acid (chlo
 
 ```mermaid
 flowchart TD
-    User([User<br/>Student / Researcher]) --> App[app.py<br/>Streamlit UI<br/>3 tabs]
+    User([User<br/>Student / Researcher]) --> App[app.py<br/>Streamlit UI<br/>4 tabs]
 
     App --> Calc[src/calculator.py<br/>Dilution C1V1=C2V2<br/>Mass from molarity<br/>Buffer recipes]
     App --> Val[src/validator.py<br/>Incompatibility check<br/>Mixing-order check<br/>Markdown report]
@@ -84,7 +98,7 @@ flowchart TD
     Val --> JSON[(data/safety_rules.json<br/>35 rules<br/>24 incompatibility + 11 mixing-order)]
 
     Calc --> Out1[Calculated mass / volume<br/>Scaled recipe table]
-    Val --> Out2[Red / Yellow / Green alerts<br/>Protocol report .md]
+    Val --> Out2[Rule-matched alerts<br/>Protocol report .md]
 
     Tests[tests/test_calculator.py<br/>pytest] --> Calc
 ```
@@ -95,7 +109,7 @@ flowchart TD
 
 ```text
 bioprep-validator/
-├── app.py                      # Streamlit app — 3 tabs
+├── app.py                      # Streamlit app — 4 tabs
 ├── requirements.txt            # Python dependencies
 ├── README.md                   # This file
 ├── LINKEDIN_POST.md            # LinkedIn drafts for this project
@@ -156,7 +170,7 @@ The test suite covers unit conversion, dilution (`C₁V₁ = C₂V₂`), mass ca
 
 1. **Tab 1 — Molarity & Dilution Calculator:** pick a reagent, check its storage and GHS card, then calculate the mass to weigh out or the stock volume to pipette.
 2. **Tab 2 — Buffer & Media Recipe Builder:** pick 1× PBS, 1 M Tris-HCl pH 8.0, 0.5 M EDTA pH 8.0, 1× TAE, or LB Broth, enter the target volume, and follow the scaled recipe.
-3. **Tab 3 — Protocol Safety & Step Validator:** select the reagents you plan to use, paste your draft protocol steps, click validate, and review the red / yellow / green alerts. Download the `.md` report before you start.
+3. **Tab 3 — Protocol Safety & Step Validator:** select the reagents you plan to use, paste your draft protocol steps, click validate, and review matched alerts and reference coverage. Download the `.md` report for supervisor review; no match is not approval.
 
 ## Tech Stack
 

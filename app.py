@@ -1,64 +1,56 @@
-"""BioPrep Validator — Streamlit app.
-
-Tab 1: Molarity & Dilution Calculator (with reagent info card)
-Tab 2: Standard Buffer & Media Recipe Builder
-Tab 3: Protocol Compatibility and Step Checker (rule-based)
-
-Run with:  streamlit run app.py
-"""
-
+"""BioPrep: deterministic wet-lab calculation and review workbench."""
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
-import sys
+import json
 from pathlib import Path
 
 import streamlit as st
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 from src.calculator import (
-    calculate_dilution,
-    calculate_mass_for_reagent,
-    get_buffer_recipe,
-    get_reagent_info,
-    list_buffer_names,
-    load_reagents,
+    calculate_dilution, calculate_mass_for_reagent, get_buffer_recipe,
+    list_buffer_names, load_reagents,
 )
-from src.validator import generate_markdown_report, validate_protocol
+from src.validator import generate_markdown_report, load_safety_rules, validate_protocol
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
+REVIEW = (
+    "Educational calculation and screening only. Verify the reagent's bottle/SDS, "
+    "institutional SOP and supervisor review. No alert status establishes safety."
+)
+MOLAR_UNITS = ["M", "mM", "uM", "nM"]
+MASS_UNITS = ["mg/mL", "ug/mL", "% (w/v)"]
+VOLUME_UNITS = ["mL", "L", "uL"]
 
-st.set_page_config(page_title="BioPrep Validator", page_icon="🧪", layout="centered")
+st.set_page_config(page_title="BioPrep Validator", page_icon="B", layout="wide")
 
 
 @st.cache_data
-def _load_reagents_cached():
-    return load_reagents(DATA_DIR / "reagents_db.csv")
-
-
-def _reagent_markdown(recipe: dict) -> str:
-    lines = [f"# {recipe['buffer_name']} — {recipe['target_volume_ml']:g} mL", ""]
-    lines.append("| Component | Amount | Unit | Notes |")
-    lines.append("|---|---|---|---|")
-    for c in recipe["components"]:
-        lines.append(f"| {c['name']} | {c['amount']} | {c['unit']} | {c['notes']} |")
-    lines.append("")
-    lines.append("## Steps")
-    lines.append("")
-    for i, step in enumerate(recipe["steps"], 1):
-        lines.append(f"{i}. {step}")
-    lines.append("")
-    return "\n".join(lines)
+def _load_reference():
+    paths = [DATA_DIR / "reagents_db.csv", DATA_DIR / "safety_rules.json"]
+    return (
+        load_reagents(paths[0]), load_safety_rules(paths[1]),
+        {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
+    )
 
 
 def _fmt(value: float) -> str:
-    """Adaptive significant-figure formatting; positive values never show as zero."""
-    if value == 0:
-        return "0"
-    return f"{value:.4g}"
+    return "0" if value == 0 else f"{value:.5g}"
+
+
+def _reagent_markdown(recipe: dict, provenance: dict) -> str:
+    lines = [f"# {recipe['buffer_name']} — {recipe['target_volume_ml']:g} mL",
+             "", REVIEW, "", "| Component | Amount | Unit | Notes |", "|---|---|---|---|"]
+    for c in recipe["components"]:
+        lines.append(f"| {c['name']} | {c['amount']} | {c['unit']} | {c['notes']} |")
+    lines.extend(["", "## Steps", ""])
+    lines.extend(f"{i}. {step}" for i, step in enumerate(recipe["steps"], 1))
+    lines.extend(["", "## Reference file SHA-256", ""])
+    lines.extend(f"- {name}: {digest}" for name, digest in provenance.items())
+    return "\n".join(lines) + "\n"
 
 
 def _reagent_csv(recipe: dict) -> str:
@@ -70,183 +62,240 @@ def _reagent_csv(recipe: dict) -> str:
     return buf.getvalue()
 
 
+def _download_record(kind: str, inputs: dict, result: dict, provenance: dict):
+    record = {"schema": "bioprep-record-v1", "kind": kind, "inputs": inputs,
+              "result": result, "reference_sha256": provenance, "disclaimer": REVIEW}
+    st.download_button("Download calculation record (.json)",
+                       json.dumps(record, indent=2, ensure_ascii=False, allow_nan=False),
+                       file_name=f"bioprep_{kind}.json", mime="application/json",
+                       key=f"download_{kind}")
+
+
+def _record(key: str, inputs: dict, submitted: bool, calculate):
+    """Show only results tied to the inputs currently visible in the form."""
+    if submitted:
+        try:
+            st.session_state[key] = (inputs.copy(), calculate(), None)
+        except (ValueError, OverflowError) as exc:
+            st.session_state[key] = (inputs.copy(), None, str(exc))
+    previous = st.session_state.get(key)
+    if previous is None:
+        st.caption("Run the calculation to verify these inputs.")
+        return None
+    saved, result, error = previous
+    if saved != inputs:
+        st.info("Inputs changed. Recalculate before exporting or using a result.")
+        return None
+    if error:
+        st.error(error)
+    return result
+
+
+def _demo():
+    st.session_state.update({
+        "reagent": "NaCl", "mass_molarity": 100.0, "mass_molarity_unit": "mM",
+        "mass_volume": 100.0, "mass_volume_unit": "mL",
+        "c1": 1.0, "c1_unit": "M", "c2": 100.0, "c2_unit": "mM",
+        "v2": 100.0, "v2_unit": "mL",
+    })
+
+
+def _protocol_demo():
+    st.session_state["chosen"] = ["NaCl"]
+    st.session_state["protocol_text"] = "Classroom worksheet example. Review sodium chloride SDS and record the approved SOP."
+
+
 def main() -> None:
-    st.title("🧪 BioPrep Validator")
-    st.caption(
-        "Wet-Lab Calculator & Chemical Safety Protocol Checker — "
-        "molarity / dilution, standard buffer & media recipes, and a "
-        "rule-based protocol safety check."
-    )
-
+    st.markdown("""
+    <style>
+    .block-container{max-width:1180px;padding-top:2.6rem;padding-bottom:4rem}
+    h1{font-size:clamp(2.2rem,5vw,3.4rem);letter-spacing:-.06em;line-height:1.04}
+    h2,h3{letter-spacing:-.025em}
+    [data-testid="stMetricValue"]{font-variant-numeric:tabular-nums}
+    [data-testid="stMetricLabel"]{font-size:.82rem;letter-spacing:.025em}
+    .lab-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;
+      margin:.4rem 0 1.4rem;padding:.9rem 0;border-block:1px solid rgba(120,120,120,.3)}
+    .lab-summary dt{font-size:.82rem;line-height:1.25;margin:0 0 .3rem}
+    .lab-summary dd{font-size:clamp(1.35rem,4vw,2.05rem);font-variant-numeric:tabular-nums;margin:0}
+    .lab-overline{font-family:monospace;text-transform:uppercase;font-size:.74rem;
+      letter-spacing:.15em;color:inherit;border-left:3px solid #0d9488;padding-left:.65rem}
+    @media(max-width:600px){.block-container{padding-top:1.2rem;padding-left:1rem;padding-right:1rem}}
+    </style>
+    <p class="lab-overline">Revo / Laboratory engineering / 01</p>
+    """, unsafe_allow_html=True)
+    st.title("BioPrep Validator")
+    st.write("Unit-aware calculations. Traceable reference data. A structured check before supervisor review.")
+    st.caption(REVIEW)
     try:
-        reagents = _load_reagents_cached()
-    except FileNotFoundError as exc:
-        st.error(f"Reagents database not found: {exc}. Make sure data/reagents_db.csv exists next to app.py.")
+        reagents, rules, provenance = _load_reference()
+    except (FileNotFoundError, ValueError) as exc:
+        st.error(f"Reference data unavailable: {exc}")
         st.stop()
-
-    reagent_names = sorted(reagents.keys())
-
-    tab1, tab2, tab3 = st.tabs(
-        [
-            "Molarity & Dilution Calculator",
-            "Buffer & Media Recipe Builder",
-            "Protocol Safety Validator",
-        ]
+    reagent_names = sorted(reagents)
+    st.markdown(
+        f"""<dl class="lab-summary" aria-label="Reference coverage">
+        <div><dt>Reagent records</dt><dd>{len(reagents)}</dd></div>
+        <div><dt>Reference rules</dt><dd>{sum(map(len, rules.values()))}</dd></div>
+        <div><dt>Recipe templates</dt><dd>{len(list_buffer_names())}</dd></div>
+        </dl>""", unsafe_allow_html=True,
     )
-
-    # ------------------------------------------------------------------ Tab 1
-    with tab1:
-        st.header("Molarity & Dilution Calculator")
-        selected = st.selectbox("Choose a reagent", reagent_names, index=reagent_names.index("Tris base") if "Tris base" in reagent_names else 0)
-        info = get_reagent_info(selected) or reagents[selected]
-
+    tabs = st.tabs(["01 / Calculations", "02 / Recipes", "03 / Protocol review", "04 / Reference"])
+    with tabs[0]:
+        st.header("Calculation workbench")
+        st.button("Load sodium chloride example", on_click=_demo, key="load_example")
+        selected = st.selectbox("Reagent", reagent_names, key="reagent",
+                                index=reagent_names.index("Tris base"))
+        info = reagents[selected]
+        mw = info["molecular_weight"]
         with st.container(border=True):
-            st.subheader(f"ℹ️ {info['reagent_name']}")
-            col_a, col_b = st.columns(2)
-            with col_a:
-                st.write(f"**Formula:** {info['formula']}")
-                mw = info["molecular_weight"]
-                st.write(f"**Molecular weight:** {mw if mw is not None else 'N/A'} g/mol")
+            st.subheader(selected)
+            identity, storage, hazard = st.columns(3)
+            identity.metric("Formula", info["formula"])
+            storage.metric("Molecular weight", f"{mw:g} g/mol" if mw else "Not available")
+            hazard.write(f"**Storage**\n\n{info['storage_temp']}")
+            with st.expander("Reference record and hazard notes"):
                 st.write(f"**Category:** {info['category']}")
-            with col_b:
-                st.write(f"**Storage:** {info['storage_temp']}")
                 st.write(f"**GHS codes:** {info['ghs_hazard_codes']}")
-            st.write(f"**Safety notes:** {info['safety_notes']}")
-            if mw is None or info["formula"].lower() in ("protein", "polymer", "proprietary mixture"):
-                st.warning(
-                    "Molarity-based mass calculation is not meaningful for this reagent "
-                    "(protein / polymer / proprietary mixture, or MW is N/A). "
-                    "Use % w/v or mg/mL instead."
-                )
+                st.write(info["safety_notes"])
+                st.caption("Curated reference, not a product-specific SDS.")
+        left, right = st.columns(2)
+        with left:
+            with st.container(border=True):
+                st.subheader("Solid mass")
+                st.caption("m = C × V × molecular weight")
+                amount_col, unit_col = st.columns([2, 1])
+                molarity = amount_col.number_input("Target molarity", min_value=0.0, value=1.0,
+                                           step=0.1, format="%.6g", key="mass_molarity")
+                molarity_unit = unit_col.selectbox("Molarity unit", MOLAR_UNITS, key="mass_molarity_unit")
+                amount_col, unit_col = st.columns([2, 1])
+                volume = amount_col.number_input("Final volume", min_value=0.0, value=1000.0, step=10.0,
+                                         format="%.6g", key="mass_volume")
+                volume_unit = unit_col.selectbox("Volume unit", VOLUME_UNITS, key="mass_volume_unit")
+                inputs = {"reagent": selected, "molarity": molarity, "molarity_unit": molarity_unit,
+                          "volume": volume, "volume_unit": volume_unit}
+                result = _record("mass_record", inputs, st.button("Calculate mass", key="calc_mass", type="primary"),
+                                 lambda: calculate_mass_for_reagent(selected, molarity, molarity_unit, volume, volume_unit))
+                if result:
+                    st.metric("Calculated mass", f"{_fmt(result['mass_g'])} g")
+                    st.write(f"Equivalent {_fmt(result['mass_mg'])} mg")
+                    st.caption(f"Basis: {_fmt(result['molarity_M'])} mol/L × {_fmt(result['volume_L'])} L × {_fmt(result['molecular_weight'])} g/mol. Check bottle form and purity.")
+                    _download_record("mass", inputs, result, provenance)
+        with right:
+            with st.container(border=True):
+                st.subheader("Stock dilution")
+                st.caption("C₁V₁ = C₂V₂; volume to final mark, not a solvent-volume instruction.")
+                amount_col, unit_col = st.columns([2, 1])
+                c1 = amount_col.number_input("Stock concentration (C₁)", min_value=0.0, value=1.0,
+                                     format="%.6g", step=0.1, key="c1")
+                c1u = unit_col.selectbox("Stock unit", MOLAR_UNITS + MASS_UNITS, key="c1_unit")
+                amount_col, unit_col = st.columns([2, 1])
+                c2 = amount_col.number_input("Target concentration (C₂)", min_value=0.0, value=0.1,
+                                     format="%.6g", step=0.01, key="c2")
+                c2u = unit_col.selectbox("Target unit", MOLAR_UNITS + MASS_UNITS, key="c2_unit")
+                amount_col, unit_col = st.columns([2, 1])
+                v2 = amount_col.number_input("Target final volume (V₂)", min_value=0.0, value=100.0,
+                                     format="%.6g", step=1.0, key="v2")
+                v2u = unit_col.selectbox("Final volume unit", VOLUME_UNITS, key="v2_unit")
 
-        st.subheader("Mass calculator — how much solid do I weigh out?")
-        col1, col2 = st.columns(2)
-        with col1:
-            molarity = st.number_input("Target molarity", min_value=0.0, value=1.0, step=0.1, format="%.4f", key="mass_molarity")
-            molarity_unit = st.selectbox("Molarity unit", ["M", "mM", "uM", "nM"], key="mass_molarity_unit")
-        with col2:
-            volume = st.number_input("Final volume", min_value=0.0, value=1000.0, step=10.0, key="mass_volume")
-            volume_unit = st.selectbox("Volume unit", ["mL", "L", "uL"], key="mass_volume_unit")
-        if st.button("Calculate mass", key="calc_mass"):
-            try:
-                result = calculate_mass_for_reagent(selected, molarity, molarity_unit, volume, volume_unit)
-                st.success(f"Weigh out **{_fmt(result['mass_g'])} g ({_fmt(result['mass_mg'])} mg)** of {selected}. Check the bottle form/hydrate matches the database entry.")
-                st.metric("Molecular weight used", f"{result['molecular_weight']} g/mol")
-                st.metric("Mass", f"{_fmt(result['mass_g'])} g")
-            except ValueError as exc:
-                st.error(str(exc))
+                inputs = {"reagent": selected, "c1": c1, "c1_unit": c1u, "c2": c2,
+                          "c2_unit": c2u, "v2": v2, "v2_unit": v2u}
 
-        st.subheader("Dilution calculator — C₁V₁ = C₂V₂")
-        c1, c1u = st.columns(2)
-        with c1:
-            stock_conc = st.number_input("Stock concentration (C₁)", min_value=0.0, value=1.0, step=0.1, format="%.4f", key="c1")
-            stock_unit = st.selectbox("Stock unit", ["M", "mM", "uM", "nM", "mg/mL", "ug/mL", "% (w/v)"], key="c1_unit")
-        with c1u:
-            target_conc = st.number_input("Target concentration (C₂)", min_value=0.0, value=0.1, step=0.01, format="%.4f", key="c2")
-            target_unit = st.selectbox("Target unit", ["M", "mM", "uM", "nM", "mg/mL", "ug/mL", "% (w/v)"], key="c2_unit")
-        v2, v2u = st.columns(2)
-        with v2:
-            final_vol = st.number_input("Final volume (V₂)", min_value=0.0, value=100.0, step=1.0, key="v2")
-        with v2u:
-            final_vol_unit = st.selectbox("Final volume unit", ["mL", "L", "uL"], key="v2_unit")
-        if st.button("Calculate dilution", key="calc_dilution"):
-            try:
-                mw = info["molecular_weight"]
-                # Mass-based units need a MW; molar-only conversions do not.
-                needs_mw = stock_unit in ("mg/mL", "ug/mL", "% (w/v)") or target_unit in ("mg/mL", "ug/mL", "% (w/v)")
-                if needs_mw and mw is None:
-                    raise ValueError("This conversion needs a molecular weight, but it is N/A for the selected reagent.")
-                result = calculate_dilution(stock_conc, stock_unit, target_conc, target_unit, final_vol, final_vol_unit, mw)
-                st.success(f"Take **{_fmt(result['v1_ml'])} mL** of stock and make up to {_fmt(result['v2_ml'])} mL.")
-                st.metric("Stock volume (V₁)", f"{_fmt(result['v1_ml'])} mL")
-                st.caption(f"C₁ = {result['c1_M']:.6g} M, C₂ = {result['c2_M']:.6g} M, V₂ = {result['v2_ml']:.2f} mL")
-            except ValueError as exc:
-                st.error(str(exc))
+                def dilution():
+                    mass_only = c1u in MASS_UNITS and c2u in MASS_UNITS
+                    unsuitable = (
+                        info["formula"].lower() in {"protein", "polymer", "proprietary mixture"}
+                        or info["category"].lower() in {"protein", "enzyme"} or mw is None
+                    )
+                    if not mass_only and unsuitable:
+                        raise ValueError("A molar concentration is not supported for this reagent record. Use mass/volume units where appropriate.")
+                    return calculate_dilution(c1, c1u, c2, c2u, v2, v2u,
+                                              None if mass_only else mw)
 
-    # ------------------------------------------------------------------ Tab 2
-    with tab2:
-        st.header("Standard Buffer & Media Recipe Builder")
-        buffer_name = st.selectbox("Choose a buffer / medium", list_buffer_names())
-        target_ml = st.number_input("Target volume (mL)", min_value=0.0, value=1000.0, step=10.0, key="target_ml")
-        if st.button("Build recipe", key="build_recipe"):
-            try:
-                recipe = get_buffer_recipe(buffer_name, target_ml)
-                st.success(f"{recipe['buffer_name']} — {recipe['target_volume_ml']:g} mL")
-                st.table(
-                    [
-                        {"Component": c["name"], "Amount": c["amount"], "Unit": c["unit"], "Notes": c["notes"]}
-                        for c in recipe["components"]
-                    ]
-                )
-                st.subheader("Steps")
+                result = _record("dilution_record", inputs, st.button("Calculate dilution", key="calc_dilution", type="primary"), dilution)
+                if result:
+                    st.metric("Calculated stock volume", f"{_fmt(result['v1_ml'])} mL")
+                    st.write(f"Target final volume: {_fmt(result['v2_ml'])} mL")
+                    basis = result["concentration_basis"]
+                    st.caption(f"Normalized stock: {_fmt(result['c1_normalized'])} {basis}; target: {_fmt(result['c2_normalized'])} {basis}.")
+                    ratio = result["v1_ml"] / result["v2_ml"]
+                    st.progress(min(1.0, max(0.0, ratio)), text=f"Stock share of target volume: {ratio:.1%}")
+                    _download_record("dilution", inputs, result, provenance)
+
+    with tabs[1]:
+        st.header("Recipe review")
+        st.caption("Existing reference templates scaled to a target volume. The template is not an approved SOP.")
+        buffer = st.selectbox("Reference template", list_buffer_names())
+        target = st.number_input("Target volume (mL)", min_value=0.0, value=1000.0, step=10.0, key="target_ml", format="%.6g")
+        inputs = {"buffer_name": buffer, "target_ml": target}
+        recipe = _record("recipe_record", inputs, st.button("Build recipe", key="build_recipe", type="primary"),
+                         lambda: get_buffer_recipe(buffer, target))
+        if recipe:
+            st.subheader(f"{recipe['buffer_name']} / {_fmt(recipe['target_volume_ml'])} mL")
+            st.dataframe([{"Component": c["name"], "Amount": c["amount"], "Unit": c["unit"], "Notes": c["notes"]}
+                          for c in recipe["components"]], hide_index=True, width="stretch")
+            with st.expander("Reference steps"):
                 for i, step in enumerate(recipe["steps"], 1):
                     st.write(f"{i}. {step}")
-                st.download_button(
-                    "Download recipe (.md)",
-                    data=_reagent_markdown(recipe),
-                    file_name=f"{recipe['buffer_name'].replace(' ', '_').replace('/', '-')}_{int(recipe['target_volume_ml'])}mL.md",
-                    mime="text/markdown",
-                )
-                st.download_button(
-                    "Download recipe (.csv)",
-                    data=_reagent_csv(recipe),
-                    file_name=f"{recipe['buffer_name'].replace(' ', '_').replace('/', '-')}_{int(recipe['target_volume_ml'])}mL.csv",
-                    mime="text/csv",
-                )
-            except ValueError as exc:
-                st.error(str(exc))
-
-    # ------------------------------------------------------------------ Tab 3
-    with tab3:
-        st.header("Protocol Compatibility and Step Checker")
-        st.caption(
-            "Rule-based check against safety_rules.json (incompatibility + "
-            "mixing order). It is not an AI model and does not replace SDS / EHS review."
-        )
-        chosen = st.multiselect("Select reagents used in this protocol", reagent_names)
-        protocol_text = st.text_area(
-            "Draft protocol steps",
-            height=180,
-            placeholder="e.g.\n1. Dissolve Tris base in 800 mL water.\n2. Add water to concentrated acid...\n3. Add enzyme last...",
-        )
-        if st.button("Validate protocol", key="validate"):
-            st.session_state["validation_result"] = validate_protocol(chosen, protocol_text)
-            st.session_state["validation_inputs"] = (list(chosen), protocol_text)
-        if "validation_result" in st.session_state:
-            result = st.session_state["validation_result"]
-            chosen, protocol_text = st.session_state["validation_inputs"]
-            summary = result["summary"]
-            overall = result["overall_status"]
-            if overall == "RED":
-                st.error(f"🔴 RED — {summary['HIGH']} HIGH alert(s). Stop and fix before proceeding.")
-            elif overall == "YELLOW":
-                st.warning(f"🟡 YELLOW — {summary['MEDIUM']} MEDIUM alert(s). Review before proceeding.")
-            elif overall == "ADVISORY":
-                st.info(f"🔵 ADVISORY — {summary['LOW']} LOW alert(s).")
-            elif overall == "NOT_ASSESSED":
-                st.info("⚪ NOT ASSESSED — select reagents or enter protocol steps.")
-            else:
-                st.info("⚪ NO RULE MATCHES — safety has not been established. Review the SDS and institutional procedures.")
-            col_h, col_m, col_l, col_t = st.columns(4)
-            col_h.metric("HIGH", summary["HIGH"])
-            col_m.metric("MEDIUM", summary["MEDIUM"])
-            col_l.metric("LOW", summary["LOW"])
-            col_t.metric("Total", summary["total"])
+                st.caption(REVIEW)
+            a, b = st.columns(2)
+            stem = recipe["buffer_name"].replace(" ", "_").replace("/", "-") + f"_{target:g}mL"
+            a.download_button("Download recipe (.md)", _reagent_markdown(recipe, provenance), f"{stem}.md", "text/markdown")
+            b.download_button("Download recipe (.csv)", _reagent_csv(recipe), f"{stem}.csv", "text/csv")
+            _download_record("recipe", inputs, recipe, provenance)
+    with tabs[2]:
+        st.header("Protocol review")
+        st.caption("Finite rule-based keyword matching; not an AI safety model or approval.")
+        st.button("Load classroom review example", on_click=_protocol_demo, key="load_protocol_example")
+        chosen = st.multiselect("Declared reagents", reagent_names, key="chosen")
+        protocol = st.text_area("Draft protocol steps", height=180, key="protocol_text",
+                                placeholder="Paste the draft for review; avoid confidential or identifiable material.")
+        inputs = {"selected_reagents": list(chosen), "protocol_text": protocol}
+        result = _record("review_record", inputs,
+                         st.button("Review against rules", key="validate", type="primary"),
+                         lambda: validate_protocol(chosen, protocol))
+        if result:
+            status = result["overall_status"]
+            labels = {
+                "RED": ("error", "HIGH — hold for supervisor review."),
+                "YELLOW": ("warning", "MEDIUM — review required."),
+                "ADVISORY": ("info", "ADVISORY — review the notes."),
+                "NOT_ASSESSED": ("info", "NOT ASSESSED — no draft or reagents provided."),
+                "NO_RULE_MATCHES": ("info", "NO RULE MATCHES — safety not established."),
+            }
+            level, message = labels[status]
+            getattr(st, level)(message)
+            for col, severity in zip(st.columns(4), ["HIGH", "MEDIUM", "LOW", "total"]):
+                col.metric(severity.upper(), result["summary"][severity])
+            recognised = result.get("recognised_reagents", [])
+            st.write("**Recognised reagent references:** " + (", ".join(recognised) or "None"))
+            st.caption("Recognition is limited to curated names and aliases; unlisted chemicals may be ignored.")
             for alert in result["alerts"]:
-                msg = f"**{alert['rule_id']} — {alert['severity']}**\n\n{alert['warning_message']}\n\nMitigation: {alert['mitigation_advice']}"
-                if alert["severity"] == "HIGH":
-                    st.error(msg)
-                elif alert["severity"] == "MEDIUM":
-                    st.warning(msg)
-                else:
-                    st.info(msg)
-            report = generate_markdown_report(chosen, protocol_text, result)
-            st.download_button(
-                "Download protocol report (.md)",
-                data=report,
-                file_name="bioprep_protocol_report.md",
-                mime="text/markdown",
-            )
+                with st.container(border=True):
+                    st.markdown(f"**{alert['rule_id']} / {alert['severity']}**")
+                    st.write(alert["warning_message"])
+                    st.write("**Mitigation:** " + alert["mitigation_advice"])
+                    if alert.get("matched_reagents"):
+                        st.caption("Matched: " + ", ".join(alert["matched_reagents"]))
+            report = generate_markdown_report(chosen, protocol, result)
+            report += "\n## Reference file SHA-256\n\n" + "\n".join(
+                f"- {name}: {digest}" for name, digest in provenance.items())
+            st.download_button("Download reviewed draft (.md)", report,
+                               file_name="bioprep_protocol_report.md", mime="text/markdown")
+            st.caption("This report includes your draft text; review it before sharing.")
+    with tabs[3]:
+        st.header("Reference and limitations")
+        st.caption("Local, version-controlled educational reference; not independently verified here against each current SDS.")
+        st.dataframe([{"Reagent": n, "Formula": r["formula"], "MW (g/mol)": r["molecular_weight"],
+                       "Category": r["category"], "Storage": r["storage_temp"], "GHS": r["ghs_hazard_codes"]}
+                      for n, r in reagents.items()], hide_index=True, width="stretch")
+        st.write("**Reference sources**: [PubChem](https://pubchem.ncbi.nlm.nih.gov/) · [OSHA laboratory safety](https://www.osha.gov/laboratory-safety) · the bottle-specific SDS and institutional SOP.")
+        st.write("**Reproducibility**: SHA-256 identities for the exact data loaded in this session.")
+        for filename, digest in provenance.items():
+            st.caption(filename)
+            st.code(digest, language=None)
+        st.warning(REVIEW)
+    st.divider()
+    st.caption("BioPrep Validator • Muhammad Revo Akbar Alrasyid • Dalian University of Technology • [Source code](https://github.com/graenvao/bioprep-validator)")
 
 
 if __name__ == "__main__":

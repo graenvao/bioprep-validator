@@ -5,7 +5,7 @@
 # BioPrep Validator
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.32%2B-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.50%2B-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Bioengineering](https://img.shields.io/badge/Bioengineering-Wet--Lab-2E7D32)](https://en.wikipedia.org/wiki/Bioengineering)
 [![AI-Augmented](https://img.shields.io/badge/AI--Augmented-Safety%20Checker-7B1FA2)](https://github.com/graenvao/bioprep-validator)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://sulrr6ewwsnhffusbpqvr8.streamlit.app/)
@@ -35,6 +35,12 @@ Pekerjaan wet-lab terlihat sederhana di atas kertas, tetapi kesalahan kecil dala
 
 BioPrep Validator menyatukan perhitungan, resep, dan pemeriksaan keamanan dalam satu tempat, sehingga persiapan menjadi dapat direproduksi dan ditinjau.
 
+## Pembaruan workbench
+
+Empat ruang kerja dengan contoh NaCl untuk pembelajaran, hasil yang tetap
+tersimpan selama input tidak berubah, ekspor JSON, dan identitas SHA-256
+file referensi. Status tanpa kecocokan tidak berarti aman.
+
 ## Fitur
 
 ### 1. Kalkulator Molaritas & Pengenceran
@@ -58,7 +64,7 @@ Masukkan volume target dan dapatkan daftar bahan yang sudah disesuaikan, langkah
 ### 3. Validator Keamanan & Langkah Protokol
 
 - **Protocol Safety & Step Validator:** pilih reagen yang akan digunakan dan tempel draf protokol. Validator mencocokkan kombinasi reagen dan urutan langkah dengan basis data aturan keamanan yang dikurasi.
-- **Peringatan Merah / Kuning / Hijau:** tingkat keparahan `HIGH` ditampilkan dengan warna merah, `MEDIUM` dengan warna kuning, dan protokol yang bersih dengan warna hijau.
+- **Status tinjauan:** HIGH dan MEDIUM memerlukan tinjauan; ADVISORY, NO RULE MATCHES, dan NOT ASSESSED adalah status yang berbeda. Tidak ada status yang menjamin keselamatan.
 - **Laporan protokol yang dapat diunduh:** ekspor hasil validasi sebagai laporan `.md` untuk buku catatan lab atau tinjauan pembimbing.
 
 ## Data
@@ -76,7 +82,7 @@ Contoh yang dicakup meliputi natrium azida + asam / logam berat, pemutih + asam 
 
 ```mermaid
 flowchart TD
-    User([User<br/>Student / Researcher]) --> App[app.py<br/>Streamlit UI<br/>3 tabs]
+    User([User<br/>Student / Researcher]) --> App[app.py<br/>Streamlit UI<br/>4 tabs]
 
     App --> Calc[src/calculator.py<br/>Dilution C1V1=C2V2<br/>Mass from molarity<br/>Buffer recipes]
     App --> Val[src/validator.py<br/>Incompatibility check<br/>Mixing-order check<br/>Markdown report]
@@ -85,7 +91,7 @@ flowchart TD
     Val --> JSON[(data/safety_rules.json<br/>30 rules<br/>18 incompatibility + 12 mixing-order)]
 
     Calc --> Out1[Calculated mass / volume<br/>Scaled recipe table]
-    Val --> Out2[Red / Yellow / Green alerts<br/>Protocol report .md]
+    Val --> Out2[Rule-matched alerts<br/>Protocol report .md]
 
     Tests[tests/test_calculator.py<br/>pytest] --> Calc
 ```
@@ -96,7 +102,7 @@ flowchart TD
 
 ```text
 bioprep-validator/
-├── app.py                      # Streamlit app — 3 tabs
+├── app.py                      # Streamlit app — 4 tabs
 ├── requirements.txt            # Python dependencies
 ├── README.md                   # This file
 ├── LINKEDIN_POST.md            # LinkedIn drafts for this project
@@ -157,7 +163,7 @@ Rangkaian pengujian mencakup konversi satuan, pengenceran (`C₁V₁ = C₂V₂`
 
 1. **Tab 1 — Molarity & Dilution Calculator:** pilih reagen, periksa penyimpanan dan kartu GHS-nya, lalu hitung massa yang harus ditimbang atau volume stok yang harus dipipet.
 2. **Tab 2 — Buffer & Media Recipe Builder:** pilih 1× PBS, 1 M Tris-HCl pH 8.0, 0.5 M EDTA pH 8.0, 1× TAE, atau LB Broth, masukkan volume target, dan ikuti resep yang sudah disesuaikan.
-3. **Tab 3 — Protocol Safety & Step Validator:** pilih reagen yang akan digunakan, tempel langkah draf protokol, klik validate, dan tinjau peringatan merah / kuning / hijau. Unduh laporan `.md` sebelum memulai.
+3. **Tab 3 — Protocol Safety & Step Validator:** pilih reagen yang akan digunakan, tempel langkah draf protokol, klik validate, dan tinjau peringatan yang cocok dan cakupan referensi. Unduh laporan `.md` untuk pembimbing; tanpa kecocokan bukan persetujuan.
 
 ## Teknologi yang Digunakan
 

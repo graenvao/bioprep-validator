@@ -291,7 +291,8 @@ def calculate_dilution(
 
     Returns a dict with the stock volume in mL (``v1_ml``) and in litres,
     the final volume in mL, and both concentrations in M for verification,
-    plus the inputs echoed back.
+    plus the inputs echoed back. When both concentrations are mass-based,
+    the normalization basis is g/L, and c1_M/c2_M are None.
 
     Raises ValueError when any value is negative, V2 <= 0, C1 <= 0, or
     C2 > C1 (after conversion to M — you cannot dilute to a concentration
@@ -299,7 +300,9 @@ def calculate_dilution(
     """
     mass_factors = {"mg/mL": 1.0, "ug/mL": 1e-3, "%": 10.0}
     c1_u, c2_u = _normalise_conc_unit(c1_unit), _normalise_conc_unit(c2_unit)
-    if c1_u in mass_factors and c2_u in mass_factors:
+    mass_only = c1_u in mass_factors and c2_u in mass_factors
+    basis = "g/L" if mass_only else "mol/L"
+    if mass_only:
         c1_m = _require_positive(c1, "Stock concentration (C1)") * mass_factors[c1_u]
         c2_m = _require_positive(c2, "Target concentration (C2)") * mass_factors[c2_u]
     else:
@@ -307,6 +310,8 @@ def calculate_dilution(
         c2_m = to_molar(c2, c2_unit, molecular_weight)
     v2_unit_n = _normalise_volume_unit(v2_unit)
     v2_l = _require_positive(v2, "Final volume (V2)") * _VOLUME_FACTORS[v2_unit_n]
+    if not all(math.isfinite(x) for x in (c1_m, c2_m, v2_l, v2_l * 1000.0)):
+        raise ValueError("Dilution inputs are outside the supported numerical range")
     if v2_l <= 0:
         raise ValueError("Final volume (V2) must be greater than 0")
     if c1_m <= 0:
@@ -315,20 +320,26 @@ def calculate_dilution(
         raise ValueError("Target concentration (C2) must be greater than 0")
     if c2_m > c1_m and not math.isclose(c2_m, c1_m, rel_tol=1e-12):
         raise ValueError(
-            f"Target concentration ({c2_m} M) is higher than the stock "
-            f"concentration ({c1_m} M); dilution cannot concentrate a solution."
+            f"Target concentration ({c2_m} {basis}) is higher than the stock "
+            f"concentration ({c1_m} {basis}); dilution cannot concentrate a solution."
         )
-    v1_l = (c2_m / c1_m) * v2_l
+    v1_l = min(v2_l, (c2_m / c1_m) * v2_l)
     if not math.isfinite(v1_l) or v1_l <= 0:
         raise ValueError("Dilution result is outside the supported numerical range")
     v1_ml = v1_l * 1000.0
+    if not math.isfinite(v1_ml):
+        raise ValueError("Dilution result is outside the supported numerical range")
     return {
         "c1": float(c1),
         "c1_unit": _normalise_conc_unit(c1_unit),
         "c2": float(c2),
         "c2_unit": _normalise_conc_unit(c2_unit),
-        "c1_M": c1_m,
-        "c2_M": c2_m,
+        # Mass-only dilution uses g/L; do not mislabel these as mol/L.
+        "c1_M": None if mass_only else c1_m,
+        "c2_M": None if mass_only else c2_m,
+        "c1_normalized": c1_m,
+        "c2_normalized": c2_m,
+        "concentration_basis": basis,
         "v2": float(v2),
         "v2_unit": v2_unit_n,
         "v2_ml": v2_l * 1000.0,
@@ -381,6 +392,8 @@ def calculate_mass(
     if vol_l <= 0:
         raise ValueError("Volume must be greater than 0")
     mass_g = molar * vol_l * mw
+    if not math.isfinite(mass_g) or mass_g <= 0 or not math.isfinite(mass_g * 1000.0):
+        raise ValueError("Mass result is outside the supported numerical range")
     return {
         "mass_g": mass_g,
         "mass_mg": mass_g * 1000.0,
@@ -595,6 +608,8 @@ def get_buffer_recipe(buffer_name: str, target_volume_ml: float) -> dict:
         }
         for comp in recipe["components"]
     ]
+    if not all(math.isfinite(comp["amount"]) and comp["amount"] > 0 for comp in components):
+        raise ValueError("Recipe volume is outside the supported numerical range")
     return {
         "buffer_name": canonical,
         "target_volume_ml": volume_ml,
